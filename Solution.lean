@@ -202,6 +202,95 @@ theorem example_zero_width :
         IsCutoffs 2 t ∧ IsIntervalStrategy t σ ∧ IsEquilibrium (1 / 12) σ y) := by
   exact CrawfordSobel.example_zero_width
 
+
+/-! ## Beyond the uniform benchmark: the linearly tilted prior `1 + e (2θ - 1)`
+
+Everything below uses a genuine non-uniform prior (Lebesgue measure on `[0,1]` with density
+`1 + e (2θ - 1)`, `|e| < 1`), the genuine Bayes posterior, receiver optimality over all real
+actions and sender optimality against every message for every type. -/
+
+/-- With no tilt the tilted prior is the uniform prior. -/
+theorem tiltPrior_zero : tiltPrior 0 = prior := by
+  exact CrawfordSobel.tiltPrior_zero
+
+/-- The closed-form `tiltCentroid` is the posterior mean `∫ θ f / ∫ f` of the tilted density on a
+nondegenerate interval in `[0,1]`. -/
+theorem tiltCentroid_eq_ratio {e p q : ℝ} (he1 : -1 < e) (he2 : e < 1) (hp : 0 ≤ p) (hpq : p < q)
+    (hq : q ≤ 1) :
+    tiltCentroid e p q = (∫ θ in p..q, θ * tiltDensity e θ) / ∫ θ in p..q, tiltDensity e θ := by
+  exact CrawfordSobel.tiltCentroid_eq_ratio he1 he2 hp hpq hq
+
+/-- **Unique receiver best response under the tilted prior.** After message `m` of an interval
+strategy, an action minimises the receiver's Bayes-posterior expected loss among all real actions
+iff it is the posterior mean of the cell. -/
+theorem tilt_receiver_bestResponse_iff {e : ℝ} {σ : ℝ → Fin N} (he1 : -1 < e) (he2 : e < 1)
+    (ht : IsCutoffs N t) (hσ : IsIntervalStrategy t σ) (m : Fin N) (a : ℝ) :
+    (∀ a' : ℝ, tiltCondExpLoss e σ m a ≤ tiltCondExpLoss e σ m a') ↔
+      a = tiltCentroid e (t m) (t ((m : ℕ) + 1)) := by
+  exact CrawfordSobel.tilt_receiver_bestResponse_iff he1 he2 ht hσ m a
+
+/-- **Characterisation under the tilted prior.** For any interval strategy (any tie assignment),
+`(σ, y)` is an equilibrium iff every action is its cell's posterior mean and every interior cutoff
+type is indifferent between the two adjacent actions. -/
+theorem tilt_isEquilibrium_iff {e : ℝ} {σ : ℝ → Fin N} {y : Fin N → ℝ} (he1 : -1 < e)
+    (he2 : e < 1) (ht : IsCutoffs N t) (hσ : IsIntervalStrategy t σ) :
+    IsTiltEquilibrium e b σ y ↔
+      (∀ m : Fin N, y m = tiltCentroid e (t m) (t ((m : ℕ) + 1))) ∧
+        ∀ i, i + 1 < N →
+          tiltCentroid e (t i) (t (i + 1)) + tiltCentroid e (t (i + 1)) (t (i + 2)) =
+            2 * (t (i + 1) + b) := by
+  exact CrawfordSobel.tilt_isEquilibrium_iff he1 he2 ht hσ
+
+/-- **Downward closedness in the bias**: if a size-`N` tilted equilibrium exists at bias `b₁`,
+one exists at every `b ∈ [0, b₁]`. (Proved by a monotone best-reply / Knaster–Tarski argument
+that does not invoke Crawford–Sobel's condition (M); (M) does hold for this log-concave prior, so
+this is a remark about the proof, not a generalisation.) -/
+theorem tilt_exists_of_le {e b₁ : ℝ} (he1 : -1 < e) (he2 : e < 1) (hb : 0 ≤ b) (hbb : b ≤ b₁)
+    (h : ∃ (t : ℕ → ℝ) (σ : ℝ → Fin N) (y : Fin N → ℝ),
+      IsCutoffs N t ∧ IsIntervalStrategy t σ ∧ IsTiltEquilibrium e b₁ σ y) :
+    ∃ (t : ℕ → ℝ) (σ : ℝ → Fin N) (y : Fin N → ℝ),
+      IsCutoffs N t ∧ IsIntervalStrategy t σ ∧ IsTiltEquilibrium e b σ y := by
+  exact CrawfordSobel.tilt_exists_of_le he1 he2 hb hbb h
+
+/-- **Two cells, exact.** Under the tilted prior a size-2 interval equilibrium exists iff
+`b < 1/4 + e/12`. -/
+theorem tilt_two_cells_iff {e : ℝ} (he1 : -1 < e) (he2 : e < 1) (hb : 0 ≤ b) :
+    (∃ (t : ℕ → ℝ) (σ : ℝ → Fin 2) (y : Fin 2 → ℝ),
+      IsCutoffs 2 t ∧ IsIntervalStrategy t σ ∧ IsTiltEquilibrium e b σ y) ↔
+      b < 1 / 4 + e / 12 := by
+  exact CrawfordSobel.tilt_two_cells_iff he1 he2 hb
+
+/-- **Threshold structure.** For `N ≥ 2`, the set of biases admitting a size-`N` tilted
+equilibrium is `[0, tiltCriticalBias N e)` or `[0, tiltCriticalBias N e]`. -/
+theorem tiltBiasSet_threshold {e : ℝ} (hN : 2 ≤ N) (he1 : -1 < e) (he2 : e < 1) :
+    (∀ b, 0 ≤ b → b < tiltCriticalBias N e → b ∈ tiltBiasSet N e) ∧
+      ∀ b ∈ tiltBiasSet N e, b ≤ tiltCriticalBias N e := by
+  exact CrawfordSobel.tiltBiasSet_threshold hN he1 he2
+
+/-- With no tilt the critical bias is the uniform one, `1 / (2 N (N - 1))`. -/
+theorem tiltCriticalBias_zero (hN : 2 ≤ N) :
+    tiltCriticalBias N 0 = 1 / (2 * N * ((N : ℝ) - 1)) := by
+  exact CrawfordSobel.tiltCriticalBias_zero hN
+
+/-- **Global sign, upward tilt.** For every `N ≥ 2` and `0 < e < 1`, the critical bias strictly
+exceeds the uniform one. -/
+theorem tiltCriticalBias_pos_gt {e : ℝ} (hN : 2 ≤ N) (he0 : 0 < e) (he2 : e < 1) :
+    1 / (2 * N * ((N : ℝ) - 1)) < tiltCriticalBias N e := by
+  exact CrawfordSobel.tiltCriticalBias_pos_gt hN he0 he2
+
+/-- **Global sign, downward tilt.** For every `N ≥ 2` and `-1 < e < 0`, the critical bias is
+strictly below the uniform one. -/
+theorem tiltCriticalBias_neg_lt {e : ℝ} (hN : 2 ≤ N) (he1 : -1 < e) (he0 : e < 0) :
+    tiltCriticalBias N e < 1 / (2 * N * ((N : ℝ) - 1)) := by
+  exact CrawfordSobel.tiltCriticalBias_neg_lt hN he1 he0
+
+/-- **Sharp first-order comparative static.** For every `N ≥ 2` the critical bias is
+differentiable in the tilt at `e = 0`, with derivative `(N² - N + 1) / (9 N² (N - 1)²)`. -/
+theorem tiltCriticalBias_hasDerivAt (hN : 2 ≤ N) :
+    HasDerivAt (tiltCriticalBias N)
+      (((N : ℝ) ^ 2 - N + 1) / (9 * (N : ℝ) ^ 2 * ((N : ℝ) - 1) ^ 2)) 0 := by
+  exact CrawfordSobel.tiltCriticalBias_hasDerivAt hN
+
 end Main
 
 end CrawfordSobel

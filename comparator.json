@@ -22,7 +22,18 @@
     "CrawfordSobel.Main.example_isEquilibrium",
     "CrawfordSobel.Main.example_both_tie_assignments",
     "CrawfordSobel.Main.example_no_size_four",
-    "CrawfordSobel.Main.example_zero_width"
+    "CrawfordSobel.Main.example_zero_width",
+    "CrawfordSobel.Main.tiltPrior_zero",
+    "CrawfordSobel.Main.tiltCentroid_eq_ratio",
+    "CrawfordSobel.Main.tilt_receiver_bestResponse_iff",
+    "CrawfordSobel.Main.tilt_isEquilibrium_iff",
+    "CrawfordSobel.Main.tilt_exists_of_le",
+    "CrawfordSobel.Main.tilt_two_cells_iff",
+    "CrawfordSobel.Main.tiltBiasSet_threshold",
+    "CrawfordSobel.Main.tiltCriticalBias_zero",
+    "CrawfordSobel.Main.tiltCriticalBias_pos_gt",
+    "CrawfordSobel.Main.tiltCriticalBias_neg_lt",
+    "CrawfordSobel.Main.tiltCriticalBias_hasDerivAt"
   ],
   "definition_names": [],
   "permitted_axioms": [

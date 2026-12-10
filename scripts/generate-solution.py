@@ -28,6 +28,17 @@ proofs = [
  "exact ⟨CrawfordSobel.exampleLow_isIntervalStrategy,\n    CrawfordSobel.exampleHigh_isIntervalStrategy, CrawfordSobel.example_both_tie_assignments⟩",
  "exact CrawfordSobel.example_no_size_four",
  "exact CrawfordSobel.example_zero_width",
+ "exact CrawfordSobel.tiltPrior_zero",
+ "exact CrawfordSobel.tiltCentroid_eq_ratio he1 he2 hp hpq hq",
+ "exact CrawfordSobel.tilt_receiver_bestResponse_iff he1 he2 ht hσ m a",
+ "exact CrawfordSobel.tilt_isEquilibrium_iff he1 he2 ht hσ",
+ "exact CrawfordSobel.tilt_exists_of_le he1 he2 hb hbb h",
+ "exact CrawfordSobel.tilt_two_cells_iff he1 he2 hb",
+ "exact CrawfordSobel.tiltBiasSet_threshold hN he1 he2",
+ "exact CrawfordSobel.tiltCriticalBias_zero hN",
+ "exact CrawfordSobel.tiltCriticalBias_pos_gt hN he0 he2",
+ "exact CrawfordSobel.tiltCriticalBias_neg_lt hN he1 he0",
+ "exact CrawfordSobel.tiltCriticalBias_hasDerivAt hN",
 ]
 parts = body.split("  sorry\n")
 assert len(parts) == len(proofs) + 1, (len(parts), len(proofs))

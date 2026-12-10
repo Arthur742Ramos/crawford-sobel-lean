@@ -4,9 +4,11 @@ public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
-# Crawford–Sobel (1982), uniform–quadratic example: advertised statements
+# Crawford–Sobel (1982): uniform–quadratic example and a linearly tilted prior
 
 Source: Vincent P. Crawford and Joel Sobel, *Strategic Information Transmission*,
 Econometrica 50(6) (1982), 1431–1451, Section 4 "An Example", pp. 1440–1442,
@@ -28,6 +30,15 @@ equilibrium condition: global sender optimality against *every* message for *eve
 strategies, non-interval strategies, or the general Crawford–Sobel theorem. For `b = 0` the
 results only concern finite-`N` interval equilibria; they do not rule out a fully revealing
 equilibrium (which is outside the finite-message model).
+
+**Beyond the uniform benchmark.** The last block of statements replaces the uniform prior by the
+linearly tilted density `1 + e (2θ - 1)` (`|e| < 1`), keeping the genuine Bayes posterior and
+all-action sender optimality. It characterises equilibria, gives the exact two-cell threshold,
+proves that the equilibrium bias set is an initial segment with supremum `tiltCriticalBias N e`,
+proves the global sign of `tiltCriticalBias N e - 1/(2N(N-1))` for every `N ≥ 2`, and proves that
+`e ↦ tiltCriticalBias N e` is differentiable at `0` with derivative
+`(N² - N + 1) / (9 N² (N - 1)²)`. Because `tiltCriticalBias` is a supremum over *all* size-`N`
+interval equilibria, this derivative statement leaves no room for other equilibrium branches.
 
 The declarations below `CrawfordSobel.Main` are the statements checked by Comparator.
 -/
@@ -103,6 +114,48 @@ noncomputable def exampleLow (θ : ℝ) : Fin 3 :=
 interior cutoffs are sent to the upper cell. -/
 noncomputable def exampleHigh (θ : ℝ) : Fin 3 :=
   if θ < 2 / 15 then 0 else if θ < 7 / 15 then 1 else 2
+
+/-! ## Linearly tilted prior (beyond the uniform benchmark) -/
+
+/-- Linearly tilted prior density on `[0,1]`: `1 + e (2θ - 1)`.  It integrates to `1` on
+`[0,1]` and is strictly positive there when `|e| < 1`; `e = 0` is the uniform prior. -/
+def tiltDensity (e θ : ℝ) : ℝ := 1 + e * (2 * θ - 1)
+
+/-- The tilted common prior: Lebesgue measure on `[0,1]` with density `tiltDensity e`. -/
+noncomputable def tiltPrior (e : ℝ) : Measure ℝ :=
+  (volume.restrict (Icc (0 : ℝ) 1)).withDensity fun θ => ENNReal.ofReal (tiltDensity e θ)
+
+/-- Bayes posterior after message `m` under the tilted prior: the prior conditioned on
+`σ⁻¹ {m}`. -/
+noncomputable def tiltPosterior {N : ℕ} (e : ℝ) (σ : ℝ → Fin N) (m : Fin N) : Measure ℝ :=
+  ProbabilityTheory.cond (tiltPrior e) (σ ⁻¹' {m})
+
+/-- Receiver's conditional expected loss of action `a` after message `m` under the tilted
+prior. -/
+noncomputable def tiltCondExpLoss {N : ℕ} (e : ℝ) (σ : ℝ → Fin N) (m : Fin N) (a : ℝ) : ℝ :=
+  ∫ θ, receiverLoss θ a ∂(tiltPosterior e σ m)
+
+/-- Pure-strategy (perfect Bayesian) equilibrium of the cheap-talk game with the tilted prior:
+global sender optimality against every message for every type in `[0,1]`, and receiver
+optimality among all real actions under the Bayes posterior. -/
+structure IsTiltEquilibrium {N : ℕ} (e b : ℝ) (σ : ℝ → Fin N) (y : Fin N → ℝ) : Prop where
+  sender_optimal : ∀ θ ∈ Icc (0 : ℝ) 1, ∀ m : Fin N, senderLoss b θ (y (σ θ)) ≤ senderLoss b θ (y m)
+  receiver_optimal : ∀ m : Fin N, ∀ a : ℝ, tiltCondExpLoss e σ m (y m) ≤ tiltCondExpLoss e σ m a
+
+/-- Closed form of the posterior mean of the tilted prior on the interval between `p` and `q`
+(proved equal to `∫ θ f / ∫ f` in `tiltCentroid_eq_ratio`); at `p = q` it equals `p`. -/
+noncomputable def tiltCentroid (e p q : ℝ) : ℝ :=
+  ((1 - e) * (p + q) / 2 + 2 * e * (p ^ 2 + p * q + q ^ 2) / 3) / (1 - e + e * (p + q))
+
+/-- The set of biases `b ≥ 0` for which a size-`N` interval equilibrium with positive-length
+cells exists under the tilted prior. -/
+def tiltBiasSet (N : ℕ) (e : ℝ) : Set ℝ :=
+  {b | 0 ≤ b ∧ ∃ (t : ℕ → ℝ) (σ : ℝ → Fin N) (y : Fin N → ℝ),
+    IsCutoffs N t ∧ IsIntervalStrategy t σ ∧ IsTiltEquilibrium e b σ y}
+
+/-- The critical bias for size-`N` communication under the tilted prior: the supremum of
+`tiltBiasSet N e`. -/
+noncomputable def tiltCriticalBias (N : ℕ) (e : ℝ) : ℝ := sSup (tiltBiasSet N e)
 
 namespace Main
 
@@ -284,6 +337,95 @@ theorem example_zero_width :
         IsCutoffs 3 t ∧ IsIntervalStrategy t σ ∧ IsEquilibrium (1 / 12) σ y) ∧
       (∃ (t : ℕ → ℝ) (σ : ℝ → Fin 2) (y : Fin 2 → ℝ),
         IsCutoffs 2 t ∧ IsIntervalStrategy t σ ∧ IsEquilibrium (1 / 12) σ y) := by
+  sorry
+
+
+/-! ## Beyond the uniform benchmark: the linearly tilted prior `1 + e (2θ - 1)`
+
+Everything below uses a genuine non-uniform prior (Lebesgue measure on `[0,1]` with density
+`1 + e (2θ - 1)`, `|e| < 1`), the genuine Bayes posterior, receiver optimality over all real
+actions and sender optimality against every message for every type. -/
+
+/-- With no tilt the tilted prior is the uniform prior. -/
+theorem tiltPrior_zero : tiltPrior 0 = prior := by
+  sorry
+
+/-- The closed-form `tiltCentroid` is the posterior mean `∫ θ f / ∫ f` of the tilted density on a
+nondegenerate interval in `[0,1]`. -/
+theorem tiltCentroid_eq_ratio {e p q : ℝ} (he1 : -1 < e) (he2 : e < 1) (hp : 0 ≤ p) (hpq : p < q)
+    (hq : q ≤ 1) :
+    tiltCentroid e p q = (∫ θ in p..q, θ * tiltDensity e θ) / ∫ θ in p..q, tiltDensity e θ := by
+  sorry
+
+/-- **Unique receiver best response under the tilted prior.** After message `m` of an interval
+strategy, an action minimises the receiver's Bayes-posterior expected loss among all real actions
+iff it is the posterior mean of the cell. -/
+theorem tilt_receiver_bestResponse_iff {e : ℝ} {σ : ℝ → Fin N} (he1 : -1 < e) (he2 : e < 1)
+    (ht : IsCutoffs N t) (hσ : IsIntervalStrategy t σ) (m : Fin N) (a : ℝ) :
+    (∀ a' : ℝ, tiltCondExpLoss e σ m a ≤ tiltCondExpLoss e σ m a') ↔
+      a = tiltCentroid e (t m) (t ((m : ℕ) + 1)) := by
+  sorry
+
+/-- **Characterisation under the tilted prior.** For any interval strategy (any tie assignment),
+`(σ, y)` is an equilibrium iff every action is its cell's posterior mean and every interior cutoff
+type is indifferent between the two adjacent actions. -/
+theorem tilt_isEquilibrium_iff {e : ℝ} {σ : ℝ → Fin N} {y : Fin N → ℝ} (he1 : -1 < e)
+    (he2 : e < 1) (ht : IsCutoffs N t) (hσ : IsIntervalStrategy t σ) :
+    IsTiltEquilibrium e b σ y ↔
+      (∀ m : Fin N, y m = tiltCentroid e (t m) (t ((m : ℕ) + 1))) ∧
+        ∀ i, i + 1 < N →
+          tiltCentroid e (t i) (t (i + 1)) + tiltCentroid e (t (i + 1)) (t (i + 2)) =
+            2 * (t (i + 1) + b) := by
+  sorry
+
+/-- **Downward closedness in the bias**: if a size-`N` tilted equilibrium exists at bias `b₁`,
+one exists at every `b ∈ [0, b₁]`. (Proved by a monotone best-reply / Knaster–Tarski argument
+that does not invoke Crawford–Sobel's condition (M); (M) does hold for this log-concave prior, so
+this is a remark about the proof, not a generalisation.) -/
+theorem tilt_exists_of_le {e b₁ : ℝ} (he1 : -1 < e) (he2 : e < 1) (hb : 0 ≤ b) (hbb : b ≤ b₁)
+    (h : ∃ (t : ℕ → ℝ) (σ : ℝ → Fin N) (y : Fin N → ℝ),
+      IsCutoffs N t ∧ IsIntervalStrategy t σ ∧ IsTiltEquilibrium e b₁ σ y) :
+    ∃ (t : ℕ → ℝ) (σ : ℝ → Fin N) (y : Fin N → ℝ),
+      IsCutoffs N t ∧ IsIntervalStrategy t σ ∧ IsTiltEquilibrium e b σ y := by
+  sorry
+
+/-- **Two cells, exact.** Under the tilted prior a size-2 interval equilibrium exists iff
+`b < 1/4 + e/12`. -/
+theorem tilt_two_cells_iff {e : ℝ} (he1 : -1 < e) (he2 : e < 1) (hb : 0 ≤ b) :
+    (∃ (t : ℕ → ℝ) (σ : ℝ → Fin 2) (y : Fin 2 → ℝ),
+      IsCutoffs 2 t ∧ IsIntervalStrategy t σ ∧ IsTiltEquilibrium e b σ y) ↔
+      b < 1 / 4 + e / 12 := by
+  sorry
+
+/-- **Threshold structure.** For `N ≥ 2`, the set of biases admitting a size-`N` tilted
+equilibrium is `[0, tiltCriticalBias N e)` or `[0, tiltCriticalBias N e]`. -/
+theorem tiltBiasSet_threshold {e : ℝ} (hN : 2 ≤ N) (he1 : -1 < e) (he2 : e < 1) :
+    (∀ b, 0 ≤ b → b < tiltCriticalBias N e → b ∈ tiltBiasSet N e) ∧
+      ∀ b ∈ tiltBiasSet N e, b ≤ tiltCriticalBias N e := by
+  sorry
+
+/-- With no tilt the critical bias is the uniform one, `1 / (2 N (N - 1))`. -/
+theorem tiltCriticalBias_zero (hN : 2 ≤ N) :
+    tiltCriticalBias N 0 = 1 / (2 * N * ((N : ℝ) - 1)) := by
+  sorry
+
+/-- **Global sign, upward tilt.** For every `N ≥ 2` and `0 < e < 1`, the critical bias strictly
+exceeds the uniform one. -/
+theorem tiltCriticalBias_pos_gt {e : ℝ} (hN : 2 ≤ N) (he0 : 0 < e) (he2 : e < 1) :
+    1 / (2 * N * ((N : ℝ) - 1)) < tiltCriticalBias N e := by
+  sorry
+
+/-- **Global sign, downward tilt.** For every `N ≥ 2` and `-1 < e < 0`, the critical bias is
+strictly below the uniform one. -/
+theorem tiltCriticalBias_neg_lt {e : ℝ} (hN : 2 ≤ N) (he1 : -1 < e) (he0 : e < 0) :
+    tiltCriticalBias N e < 1 / (2 * N * ((N : ℝ) - 1)) := by
+  sorry
+
+/-- **Sharp first-order comparative static.** For every `N ≥ 2` the critical bias is
+differentiable in the tilt at `e = 0`, with derivative `(N² - N + 1) / (9 N² (N - 1)²)`. -/
+theorem tiltCriticalBias_hasDerivAt (hN : 2 ≤ N) :
+    HasDerivAt (tiltCriticalBias N)
+      (((N : ℝ) ^ 2 - N + 1) / (9 * (N : ℝ) ^ 2 * ((N : ℝ) - 1) ^ 2)) 0 := by
   sorry
 
 end Main

@@ -2,7 +2,7 @@
 version: "v0.4"
 
 project:
-  name: "Crawford–Sobel cheap talk: the uniform–quadratic example"
+  name: "Crawford–Sobel cheap talk: the uniform–quadratic example and a tilted-prior comparative static"
   description: >-
     A Lean 4 / Mathlib formalization of the uniform–quadratic example (Section 4) of
     Crawford and Sobel, "Strategic Information Transmission" (Econometrica, 1982). The state
@@ -19,7 +19,14 @@ project:
     sender strategy is not, since boundary types may send either adjacent message). It also covers the boundary, babbling and b = 0
     cases. The receiver's ex-ante mean squared error is (Σ L³)/12 for cell lengths L, which in
     equilibrium is (1/N² + 4b²(N² - 1))/12, and a size-(N+1) equilibrium, whenever it exists,
-    is strictly better for the receiver than the size-N one.
+    is strictly better for the receiver than the size-N one. Beyond the uniform benchmark, the
+    prior is replaced by the linear tilt 1 + e(2θ - 1), |e| < 1, with the genuine Bayes
+    posterior and all-action sender optimality. The development proves: centroid
+    characterisation of equilibria; downward closedness of the existence set in b (monotone
+    best reply and Knaster–Tarski); the exact two-cell threshold b < 1/4 + e/12; the
+    critical bias b̄_N(e) (supremum over all size-N interval equilibria) is a threshold, equals
+    1/(2N(N - 1)) at e = 0, is strictly above (below) it for every e in (0,1) (in (-1,0)); and
+    e ↦ b̄_N(e) is differentiable at 0 with derivative (N² - N + 1)/(9N²(N - 1)²).
   authors:
     - "Arthur742Ramos"
   license: "Apache-2.0"
@@ -56,6 +63,38 @@ sources:
     license: "unknown (copyrighted journal article)"
     author_endorsement: "not-contacted"
 
+  - title: "Strategic information transmission and stochastic orders"
+    authors:
+      - "Dezső Szalay"
+    id: "SFB/TR 15 Discussion Paper No. 386"
+    type: "preprint"
+    location: "SFB/TR 15 Discussion Paper No. 386 (September 2012), Theorems 1–2"
+    relationship: "background"
+    note: >-
+      Closest prior work found for the tilted-prior extension: uniqueness under log-concavity
+      (Theorem 1) and, when equilibria inducing N actions exist under two log-concave priors
+      ordered by MLRP, higher cutoffs and actions under the higher prior (Theorem 2). It does
+      not treat the critical bias, its sign of change, or its derivative.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Signaling Games for Log-Concave Distributions: Number of Bins and Properties of Equilibria"
+    authors:
+      - "Ertan Kazıklı"
+      - "Serkan Sarıtaş"
+      - "Sinan Gezici"
+      - "Tamás Linder"
+      - "Serdar Yüksel"
+    id: "arXiv:2012.08265"
+    type: "preprint"
+    location: "arXiv:2012.08265v2, Theorems 4–8"
+    relationship: "background"
+    note: >-
+      Uniqueness and bounds on the number of bins for log-concave priors; no prior-perturbation
+      comparative statics. The two-cell threshold b < E[θ]/2 used here is analogous to its
+      Theorem 6 and is folklore.
+    license: "arXiv non-exclusive distribution licence"
+    author_endorsement: "not-contacted"
+
 related_formalizations: []
 
 status:
@@ -75,8 +114,15 @@ status:
     welfare theorems hold for any real b; existence and the boundary results assume b ≥ 0.
     Not formalized: general priors and utilities, mixed strategies, non-interval or
     off-path-message strategies, message spaces other than Fin N, the general Crawford–Sobel
-    theorems (Theorems 1–5), sender welfare, comparative statics beyond the example, and
-    fully revealing play at b = 0 (which is not ruled out).
+    theorems (Theorems 1–5), sender welfare, and fully revealing play at b = 0 (which is not
+    ruled out). Tilted-prior extension (formalized and proved): the linear prior density
+    1 + e(2θ - 1) with the same equilibrium notion; centroid characterisation; downward
+    closedness in b; the exact two-cell threshold; threshold structure of the bias set; the
+    value of the critical bias at e = 0; its global strict sign for e ≠ 0 and every N ≥ 2; its
+    derivative (N² - N + 1)/(9N²(N - 1)²) at e = 0. Not formalized for the extension: general
+    (nonlinear) tilts, whose first-order formula is recorded only as a research note with
+    numerical checks in research/TILT_COMPARATIVE_STATICS.md; second-order behaviour; and
+    interval structure of arbitrary equilibria under the tilted prior.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -109,6 +155,10 @@ fidelity:
     messages are on path. (5) The welfare comparison is stated for adjacent sizes N and N+1
     and is an algebraic consequence of (25). (6) Characterisation and welfare theorems are
     proved for all real b; the source assumes b > 0 (and the example uses b ≥ 0 here).
+    (7) The tilted-prior results are not in the source; they are new statements in this
+    repository (see the alignment notes and research/TILT_COMPARATIVE_STATICS.md for the
+    literature comparison). Their downward-closedness proof avoids CS condition (M), but (M)
+    holds for this log-concave prior, so this is not a generalisation.
 
 review:
   status: "self-assessed"
@@ -228,5 +278,60 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "b = 1/12, N = 3 is the boundary case: zero-width first cell, no size-3 equilibrium, size 2 exists."
+    - source: "Sanity link between the extension and the source model."
+      lean: "CrawfordSobel.Main.tiltPrior_zero"
+      module: "Challenge"
+      status: "proved"
+      note: "The tilted prior at e = 0 is the uniform prior of Section 4."
+    - source: "Extension (not in the source): posterior mean under the tilted prior"
+      lean: "CrawfordSobel.Main.tiltCentroid_eq_ratio"
+      module: "Challenge"
+      status: "proved"
+      note: "Closed-form centroid equals ∫θf/∫f on the cell."
+    - source: "Extension (not in the source): receiver best response under the tilted prior"
+      lean: "CrawfordSobel.Main.tilt_receiver_bestResponse_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Unique best response among all reals under the genuine Bayes posterior is the cell centroid."
+    - source: "Extension of the Section 4 characterisation to the tilted prior"
+      lean: "CrawfordSobel.Main.tilt_isEquilibrium_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Equilibrium iff centroid actions and indifference at every interior cutoff; sufficiency checks every deviation of every type."
+    - source: "Extension; cf. CS Lemma 6 and Theorem 1 under condition (M)"
+      lean: "CrawfordSobel.Main.tilt_exists_of_le"
+      module: "Challenge"
+      status: "proved"
+      note: "Downward closedness of existence in b, proved by monotone best reply and Knaster–Tarski; (M) holds for this prior, so this re-proves rather than generalises the known fact."
+    - source: "Extension; folklore two-cell threshold b < E[θ]/2"
+      lean: "CrawfordSobel.Main.tilt_two_cells_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact: size-2 equilibrium exists iff b < 1/4 + e/12."
+    - source: "Extension (not in the source)"
+      lean: "CrawfordSobel.Main.tiltBiasSet_threshold"
+      module: "Challenge"
+      status: "proved"
+      note: "The bias set is [0, b̄) or [0, b̄], b̄ = tiltCriticalBias N e."
+    - source: "Section 4 bound 2N(N - 1)b < 1, restated via the supremum"
+      lean: "CrawfordSobel.Main.tiltCriticalBias_zero"
+      module: "Challenge"
+      status: "proved"
+      note: "b̄_N(0) = 1/(2N(N - 1))."
+    - source: "New statement (not found in the literature searched; see research notes)"
+      lean: "CrawfordSobel.Main.tiltCriticalBias_pos_gt"
+      module: "Challenge"
+      status: "proved"
+      note: "Global strict increase of the critical bias for every upward tilt e in (0,1) and every N ≥ 2."
+    - source: "New statement (not found in the literature searched; see research notes)"
+      lean: "CrawfordSobel.Main.tiltCriticalBias_neg_lt"
+      module: "Challenge"
+      status: "proved"
+      note: "Global strict decrease of the critical bias for every downward tilt e in (-1,0) and every N ≥ 2."
+    - source: "New statement (not found in the literature searched; see research notes)"
+      lean: "CrawfordSobel.Main.tiltCriticalBias_hasDerivAt"
+      module: "Challenge"
+      status: "proved"
+      note: "Differentiability at e = 0 with derivative (N² - N + 1)/(9N²(N - 1)²), proved by squeezing between first-order-sharp existence and nonexistence bounds valid for all equilibria."
 
 acknowledgements: "Built on Lean 4 and Mathlib; packaged following the PalomarTemplate layout (Apache-2.0)."

@@ -4,9 +4,11 @@ public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
-# Definitions for the uniform–quadratic Crawford–Sobel model
+# Definitions for the Crawford–Sobel model (uniform and linearly tilted priors)
 
 These definitions are repeated verbatim in `Challenge.lean`; Comparator checks
 that the two copies agree.  See `Challenge.lean` for the full documentation.
@@ -82,5 +84,47 @@ noncomputable def exampleLow (θ : ℝ) : Fin 3 :=
 interior cutoffs are sent to the upper cell. -/
 noncomputable def exampleHigh (θ : ℝ) : Fin 3 :=
   if θ < 2 / 15 then 0 else if θ < 7 / 15 then 1 else 2
+
+/-! ## Linearly tilted prior (beyond the uniform benchmark) -/
+
+/-- Linearly tilted prior density on `[0,1]`: `1 + e (2θ - 1)`.  It integrates to `1` on
+`[0,1]` and is strictly positive there when `|e| < 1`; `e = 0` is the uniform prior. -/
+def tiltDensity (e θ : ℝ) : ℝ := 1 + e * (2 * θ - 1)
+
+/-- The tilted common prior: Lebesgue measure on `[0,1]` with density `tiltDensity e`. -/
+noncomputable def tiltPrior (e : ℝ) : Measure ℝ :=
+  (volume.restrict (Icc (0 : ℝ) 1)).withDensity fun θ => ENNReal.ofReal (tiltDensity e θ)
+
+/-- Bayes posterior after message `m` under the tilted prior: the prior conditioned on
+`σ⁻¹ {m}`. -/
+noncomputable def tiltPosterior {N : ℕ} (e : ℝ) (σ : ℝ → Fin N) (m : Fin N) : Measure ℝ :=
+  ProbabilityTheory.cond (tiltPrior e) (σ ⁻¹' {m})
+
+/-- Receiver's conditional expected loss of action `a` after message `m` under the tilted
+prior. -/
+noncomputable def tiltCondExpLoss {N : ℕ} (e : ℝ) (σ : ℝ → Fin N) (m : Fin N) (a : ℝ) : ℝ :=
+  ∫ θ, receiverLoss θ a ∂(tiltPosterior e σ m)
+
+/-- Pure-strategy (perfect Bayesian) equilibrium of the cheap-talk game with the tilted prior:
+global sender optimality against every message for every type in `[0,1]`, and receiver
+optimality among all real actions under the Bayes posterior. -/
+structure IsTiltEquilibrium {N : ℕ} (e b : ℝ) (σ : ℝ → Fin N) (y : Fin N → ℝ) : Prop where
+  sender_optimal : ∀ θ ∈ Icc (0 : ℝ) 1, ∀ m : Fin N, senderLoss b θ (y (σ θ)) ≤ senderLoss b θ (y m)
+  receiver_optimal : ∀ m : Fin N, ∀ a : ℝ, tiltCondExpLoss e σ m (y m) ≤ tiltCondExpLoss e σ m a
+
+/-- Closed form of the posterior mean of the tilted prior on the interval between `p` and `q`
+(proved equal to `∫ θ f / ∫ f` in `tiltCentroid_eq_ratio`); at `p = q` it equals `p`. -/
+noncomputable def tiltCentroid (e p q : ℝ) : ℝ :=
+  ((1 - e) * (p + q) / 2 + 2 * e * (p ^ 2 + p * q + q ^ 2) / 3) / (1 - e + e * (p + q))
+
+/-- The set of biases `b ≥ 0` for which a size-`N` interval equilibrium with positive-length
+cells exists under the tilted prior. -/
+def tiltBiasSet (N : ℕ) (e : ℝ) : Set ℝ :=
+  {b | 0 ≤ b ∧ ∃ (t : ℕ → ℝ) (σ : ℝ → Fin N) (y : Fin N → ℝ),
+    IsCutoffs N t ∧ IsIntervalStrategy t σ ∧ IsTiltEquilibrium e b σ y}
+
+/-- The critical bias for size-`N` communication under the tilted prior: the supremum of
+`tiltBiasSet N e`. -/
+noncomputable def tiltCriticalBias (N : ℕ) (e : ℝ) : ℝ := sSup (tiltBiasSet N e)
 
 end CrawfordSobel
