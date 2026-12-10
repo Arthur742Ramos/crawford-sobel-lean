@@ -4,7 +4,8 @@ A Lean 4 / Mathlib formalization of the uniform–quadratic example in
 
 > Vincent P. Crawford and Joel Sobel, *Strategic Information Transmission*,
 > Econometrica 50(6) (1982), 1431–1451, Section 4 "An Example", pp. 1440–1442,
-> equations (20)–(25). doi:10.2307/1913390.
+> equations (20)–(25), and the continuation of the example for `b = 1/20` on
+> pp. 1443–1444. doi:10.2307/1913390.
 
 The state `θ` is uniform on `[0,1]`. The sender sees `θ` and sends a message
 `m ∈ Fin N`, and the receiver then picks an action `a ∈ ℝ`. The receiver's loss is
@@ -53,29 +54,30 @@ Unless marked otherwise, the hypotheses are `ht : IsCutoffs N t` and
 | `cutoffs_eq_csCutoff` | In equilibrium, `t j = j/N + 2bj(j − N)` for `0 ≤ j ≤ N`. | (22)–(23), pp. 1441–1442 |
 | `isEquilibrium_iff` | `IsEquilibrium b σ y` holds iff the cutoffs have this closed form and `y` gives the midpoints. Sufficiency checks **every** deviation for **every** type and any tie assignment. | pp. 1440–1442 |
 | `exists_equilibrium_iff` | For `N ≥ 1` and `b ≥ 0`, a size-`N` interval equilibrium exists iff `2bN(N − 1) < 1`. | definition of `N(b)`, p. 1441 |
-| `equilibrium_unique` | Two size-`N` interval equilibria have the same cutoffs and the same actions. | made explicit here |
+| `equilibrium_unique` | For fixed `N` and `b`, two size-`N` interval equilibria have the same cutoffs on `{0, …, N}` and the same receiver actions. The sender strategy itself is not unique: a type on an interior cutoff may send either adjacent message. | made explicit here |
 | `csCutoff_one_eq_zero_of_boundary`, `not_exists_equilibrium_of_boundary` | If `2bN(N − 1) = 1`, the closed-form first cell has zero width and no size-`N` equilibrium exists. | strict inequality, p. 1441 |
 | `exists_babbling` | The `N = 1` equilibrium exists for every `b ≥ 0`. | p. 1441 |
 | `exists_equilibrium_of_b_eq_zero` | For `b = 0`, every finite `N ≥ 1` occurs, with cutoffs `j/N`. | p. 1441 |
 | `receiverMSE_eq_sum_cubes` | With midpoint actions, the ex-ante receiver MSE is `∑_j L_j³ / 12`, computed from integrals over the cells. | (25), first step, p. 1442 |
 | `receiverMSE_of_isEquilibrium` | In equilibrium, the MSE is `(1/N² + 4b²(N² − 1))/12`. | (25), p. 1442 |
 | `receiverMSE_lt_of_succ` | If size-`N` and size-`N+1` equilibria both exist, the `N+1` one has strictly lower receiver MSE. | **algebraic consequence** of (25) |
-| `example_isEquilibrium` | For `b = 1/20` and `N = 3`, the cutoffs are `0, 2/15, 7/15, 1`. Every interval strategy for them, together with the actions `1/15, 3/10, 11/15`, is an equilibrium with MSE `43/2700`. | illustration |
-| `example_both_tie_assignments` | `exampleLow` sends both cutoff types to the lower cell and `exampleHigh` to the upper cell. Both are equilibria. | illustration |
-| `example_no_size_four` | For `b = 1/20`, no size-4 equilibrium exists. | illustration |
-| `example_zero_width` | For `b = 1/12` and `N = 3` (the boundary), the first cell is `[0,0]` and no size-3 equilibrium exists, but a size-2 one does. | illustration |
+| `example_isEquilibrium` | For `b = 1/20` and `N = 3`, the cutoffs are `0, 2/15, 7/15, 1`. Every interval strategy for them, together with the actions `1/15, 3/10, 11/15`, is an equilibrium with MSE `43/2700`. | p. 1443 (the paper's example: `b = 1/20`, `N(b) = 3`, these cutoffs; the actions match the sender payoffs given there). The exact MSE value is our own calculation from (25). |
+| `example_both_tie_assignments` | `exampleLow` sends both cutoff types to the lower cell and `exampleHigh` to the upper cell. Both are equilibria. | p. 1443 example; the two explicit tie choices are our addition |
+| `example_no_size_four` | For `b = 1/20`, no size-4 equilibrium exists. | p. 1443 (`N(b) = 3` for `b = 1/20`) |
+| `example_zero_width` | For `b = 1/12` and `N = 3` (the boundary), the first cell is `[0,0]` and no size-3 equilibrium exists, but a size-2 one does. | additional illustration, not in the source |
 
 The characterization (`isEquilibrium_iff`, `cutoffs_eq_csCutoff`, …) and the
 welfare theorems hold for every real `b`. Existence, the boundary results and
-babbling assume `b ≥ 0`, as in the requested scope. The paper assumes `b > 0`.
+babbling assume `b ≥ 0`. The paper assumes `b > 0`.
 
 **About the welfare comparison.** Equation (25) gives
 `σ² = 1/(12N²) + b²(N² − 1)/3`, which equals `(1/N² + 4b²(N² − 1))/12`. The paper
 then remarks that the size-`N(b)` equilibrium minimizes `σ²`.
 `receiverMSE_lt_of_succ` is our own adjacent-size statement and follows
-algebraically from (25):
+algebraically from (25). Write `f(N) = (1/N² + 4b²(N² − 1))/12` for the
+equilibrium receiver MSE (the value in `receiverMSE_of_isEquilibrium`). Then
 
-`f(N) − f(N+1) = (2N+1)(1 − (2bN(N+1))²) / (N²(N+1)²)`,
+`f(N) − f(N+1) = (2N+1)(1 − (2bN(N+1))²) / (12 N²(N+1)²)`,
 
 which is positive because an `N+1` equilibrium forces `|2bN(N+1)| < 1`.
 

@@ -15,7 +15,8 @@ project:
     development derives cutoff indifference, the recurrence t(i+2) = 2t(i+1) - t(i) + 4b and
     the closed form t(j) = j/N + 2bj(j - N). It proves that these cutoffs with midpoint actions
     characterise the equilibria, that for b ≥ 0 a size-N equilibrium exists iff
-    2bN(N - 1) < 1, and that it is unique. It also covers the boundary, babbling and b = 0
+    2bN(N - 1) < 1, and that for fixed N and b its cutoffs and receiver actions are unique (the
+    sender strategy is not, since boundary types may send either adjacent message). It also covers the boundary, babbling and b = 0
     cases. The receiver's ex-ante mean squared error is (Σ L³)/12 for cell lengths L, which in
     equilibrium is (1/N² + 4b²(N² - 1))/12, and a size-(N+1) equilibrium, whenever it exists,
     is strictly better for the receiver than the size-N one.
@@ -36,15 +37,19 @@ sources:
       - "Joel Sobel"
     id: "doi:10.2307/1913390"
     type: "article"
-    location: "Econometrica 50(6) (1982), 1431–1451; Section 4 'An Example', pp. 1440–1442, equations (20)–(25). https://www.haverford.edu/sites/default/files/CrawfordSobel1982.pdf"
+    location: "Econometrica 50(6) (1982), 1431–1451; Section 4 'An Example', pp. 1440–1442, equations (20)–(25), and the continuing example with b = 1/20, pp. 1443–1444. https://www.haverford.edu/sites/default/files/CrawfordSobel1982.pdf"
     relationship: "formalizes"
     note: >-
       Formalizes the uniform–quadratic example of Section 4 restricted to pure ordered
       interval-partition equilibria with positive-length cells: equations (20)–(21) (cutoff
       arbitrage condition and recurrence), (22)–(23) (closed-form cutoffs), the bound
       2N(N - 1)b < 1 defining N(b), and (25) (residual variance 1/(12N²) + b²(N² - 1)/3, here
-      written (1/N² + 4b²(N² - 1))/12). Uniqueness of cutoffs/actions within this class, the
-      boundary case and the explicit examples are made explicit here. The strict comparison
+      written (1/N² + 4b²(N² - 1))/12). The worked example b = 1/20, with N(b) = 3 and size-3
+      cutoffs 0, 2/15, 7/15, 1, is the paper's own (p. 1443). Made explicit or added here:
+      uniqueness of cutoffs and receiver actions for fixed N and b within this class (the sender
+      strategy is not unique because of boundary tie choices), the boundary case, the explicit
+      tie choices in the b = 1/20 example, its exact MSE 43/2700, and the b = 1/12 boundary
+      illustration. The strict comparison
       between sizes N and N+1 is an algebraic consequence of (25) together with the existence
       condition; the paper states the related fact that the size-N(b) equilibrium minimizes
       the residual variance.
@@ -62,7 +67,8 @@ status:
     against all messages for all types). Proved: the posterior is uniform on each cell; the
     unique receiver best response is the midpoint; cutoff indifference, the recurrence and the
     closed form are necessary; the closed form with midpoint actions is sufficient; for b ≥ 0
-    existence iff 2bN(N - 1) < 1; uniqueness; boundary (zero-width first cell, no
+    existence iff 2bN(N - 1) < 1; uniqueness of the cutoffs and receiver actions for fixed N
+    and b (not of the sender strategy, whose boundary tie choices may differ); boundary (zero-width first cell, no
     equilibrium); babbling for all b ≥ 0; all finite N for b = 0; ex-ante receiver MSE as
     sum of cubes over 12 and the exact formula; strict receiver improvement from N to N+1
     when the N+1 equilibrium exists; exact rational examples. The characterisation and
@@ -82,16 +88,15 @@ automation:
       framework: "Claude Code (cloud session)"
       tool_setup: "AI agent writing Lean in a cloud container with Lean v4.36.0, Mathlib v4.36.0, lake build, and the toolchain's lake comparator (Lean kernel, NanoDa, con-ron)"
       cost:
-        wall_time: "about 2 hours"
+        wall_time: "not tracked"
         spend_usd: "not tracked"
-        hardware: "cloud container (4 vCPU, 16 GB RAM)"
+        hardware: "not tracked"
       prompting_notes: "A single task prompt specifying the model, the equilibrium notion, the theorem list, and packaging requirements; the agent read the source PDF and wrote and checked all proofs."
   spend_usd: "not tracked"
   notes: >-
     Statements, definitions and proofs were written by an AI agent from the task
     specification and the source paper, then machine-checked with lake build, #print axioms
     and lake comparator. Model identifiers are deliberately omitted from repository metadata.
-    The repository owner reviews the result independently.
 
 fidelity:
   divergences: >-
@@ -167,7 +172,7 @@ alignment:
       lean: "CrawfordSobel.Main.equilibrium_unique"
       module: "Challenge"
       status: "proved"
-      note: "Uniqueness within interval equilibria of a given size; made explicit here."
+      note: "For fixed N and b, any two size-N interval equilibria have the same cutoffs and receiver actions; made explicit here. The sender strategy is not unique: boundary types may send either adjacent message."
     - source: "Section 4, strict inequality in the definition of N(b), p. 1441"
       lean: "CrawfordSobel.Main.csCutoff_one_eq_zero_of_boundary"
       module: "Challenge"
@@ -203,22 +208,22 @@ alignment:
       module: "Challenge"
       status: "adapted"
       note: "Algebraic consequence of (25) and the existence condition: the size-(N+1) equilibrium strictly lowers the receiver's ex-ante loss."
-    - source: "Illustration (not in the source)"
+    - source: "Section 4, continuing example with b = 1/20, p. 1443 (N(b) = 3; size-3 cutoffs 0, 2/15, 7/15, 1)"
       lean: "CrawfordSobel.Main.example_isEquilibrium"
       module: "Challenge"
       status: "proved"
-      note: "b = 1/20, N = 3: cutoffs 0, 2/15, 7/15, 1; actions 1/15, 3/10, 11/15; MSE 43/2700."
-    - source: "Illustration (not in the source)"
+      note: "b = 1/20, N = 3: cutoffs 0, 2/15, 7/15, 1 as in the paper; actions 1/15, 3/10, 11/15 (consistent with the sender payoffs on p. 1443). The exact MSE 43/2700 is derived here from (25), not stated in the source."
+    - source: "Section 4, continuing example with b = 1/20, p. 1443"
       lean: "CrawfordSobel.Main.example_both_tie_assignments"
       module: "Challenge"
       status: "proved"
-      note: "Both boundary tie assignments are equilibria."
-    - source: "Illustration (not in the source)"
+      note: "The equilibrium is the paper's; the two explicit boundary tie choices (exampleLow, exampleHigh) are added here, and both are equilibria."
+    - source: "Section 4, continuing example with b = 1/20, p. 1443 (N(b) = 3)"
       lean: "CrawfordSobel.Main.example_no_size_four"
       module: "Challenge"
       status: "proved"
-      note: "b = 1/20 admits no size-4 interval equilibrium."
-    - source: "Illustration (not in the source)"
+      note: "b = 1/20 admits no size-4 interval equilibrium, as follows from the paper's N(b) = 3."
+    - source: "Additional illustration (not in the source)"
       lean: "CrawfordSobel.Main.example_zero_width"
       module: "Challenge"
       status: "proved"
