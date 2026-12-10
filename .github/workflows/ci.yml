@@ -69,6 +69,16 @@ jobs:
       - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
         with:
           build: false
+      - name: Add swap and allow overcommit for doc-gen4
+        # doc-gen4 over the Mathlib closure exhausts the runner's memory: Lake then
+        # fails to spawn its git subprocesses with ENOMEM (error code 12).
+        run: |
+          sudo fallocate -l 10G /docgen.swap
+          sudo chmod 600 /docgen.swap
+          sudo mkswap /docgen.swap
+          sudo swapon /docgen.swap
+          sudo sysctl -w vm.overcommit_memory=1
+          free -h
       - name: Build doc-gen4 output
         working-directory: docbuild
         env:
