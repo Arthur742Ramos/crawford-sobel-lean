@@ -1,0 +1,26 @@
+name: Palomar preflight
+
+# Runs Palomar's complete reusable verification workflow (mode: full) against the
+# exact head commit of a pull request (or the dispatched/pushed commit). This is a
+# mechanical preflight only: it has no Palomar credentials and submits nothing.
+# The workflow reference and pipeline_commit are pinned to the same full commit of
+# PalomarRegistry/PalomarSubmission, as the Palomar agent protocol requires.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  palomar-preflight:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.event.pull_request.head.sha || github.sha }}
+      pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+      request_id: crawfordsob1
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"comparator_config_path":"comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
