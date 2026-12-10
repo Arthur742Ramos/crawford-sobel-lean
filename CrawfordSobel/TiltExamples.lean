@@ -1,6 +1,7 @@
 module
 
 public import CrawfordSobel.TiltDerivative
+public import CrawfordSobel.Examples
 
 /-!
 # Focused checks for the tilted-prior results
@@ -52,6 +53,22 @@ example : ∃ (t : ℕ → ℝ) (σ : ℝ → Fin 3) (y : Fin 3 → ℝ),
 example : ¬ ∃ (t : ℕ → ℝ) (σ : ℝ → Fin 3) (y : Fin 3 → ℝ),
     IsCutoffs 3 t ∧ IsIntervalStrategy t σ ∧ IsTiltEquilibrium (-1 / 2) (1 / 12) σ y :=
   tilt_neg_no_equilibrium (N := 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+/-- **Three cells at the fixed bias `1/12`.** At `b = 1/12` (the uniform critical bias for
+`N = 3`) a three-cell interval equilibrium exists under the upward tilt `e = 1/2`, but not under
+the uniform prior `e = 0` (first cell collapses) nor under the downward tilt `e = -1/2`. -/
+theorem tilt_three_cells_at_uniform_critical :
+    (∃ (t : ℕ → ℝ) (σ : ℝ → Fin 3) (y : Fin 3 → ℝ),
+      IsCutoffs 3 t ∧ IsIntervalStrategy t σ ∧ IsTiltEquilibrium (1 / 2) (1 / 12) σ y) ∧
+    (¬ ∃ (t : ℕ → ℝ) (σ : ℝ → Fin 3) (y : Fin 3 → ℝ),
+      IsCutoffs 3 t ∧ IsIntervalStrategy t σ ∧ IsTiltEquilibrium 0 (1 / 12) σ y) ∧
+    (¬ ∃ (t : ℕ → ℝ) (σ : ℝ → Fin 3) (y : Fin 3 → ℝ),
+      IsCutoffs 3 t ∧ IsIntervalStrategy t σ ∧ IsTiltEquilibrium (-1 / 2) (1 / 12) σ y) := by
+  refine ⟨tilt_pos_exists (N := 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num), ?_,
+    tilt_neg_no_equilibrium (N := 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
+  rintro ⟨t, σ, y, ht, hσ, he⟩
+  exact example_zero_width.2.2.1 ⟨t, σ, y, ht, hσ, isTiltEquilibrium_zero_iff.mp he⟩
 
 /-- With no tilt the critical bias is the uniform one, `1/12` for three cells. -/
 example : tiltCriticalBias 3 0 = 1 / 12 := by

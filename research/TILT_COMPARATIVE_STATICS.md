@@ -26,8 +26,19 @@ exists. It is therefore a statement about *all* equilibria of this class, not ab
 
 ## 2. What is proved in Lean
 
-All of the following are in `Challenge.lean` (namespace `CrawfordSobel.Main`) and proved in
-`Solution.lean`. Supporting results are in `CrawfordSobel/Tilt*.lean`.
+The six statements checked by Comparator are in `Challenge.lean` (namespace
+`CrawfordSobel.Main`) and proved in `Solution.lean`:
+
+| Declaration | Content |
+|---|---|
+| `tiltBiasSet_threshold` | The bias set is `[0, b̄)` or `[0, b̄]`. |
+| `tiltCriticalBias_zero` | `b̄_N(0) = 1/(2N(N−1))`. |
+| `tiltCriticalBias_pos_gt` / `_neg_lt` | For every `N ≥ 2` and every `e ∈ (0,1)` (resp. `(−1,0)`), `b̄_N(e) > b₀` (resp. `< b₀`). Each compares one tilt with `e = 0`; monotonicity in `e` is not claimed. |
+| `tiltCriticalBias_hasDerivAt` | `e ↦ b̄_N(e)` is differentiable at `0` with derivative `(N² − N + 1)/(9N²(N−1)²)`. |
+| `tilt_three_cells_at_uniform_critical` | `N = 3`, `b = 1/12`: existence at `e = 1/2`, nonexistence at `e = 0` and `e = −1/2`. |
+
+Supporting library results in `CrawfordSobel/Tilt*.lean`, machine-checked but outside the
+Comparator surface:
 
 | Declaration | Content |
 |---|---|
@@ -37,10 +48,6 @@ All of the following are in `Challenge.lean` (namespace `CrawfordSobel.Main`) an
 | `tilt_isEquilibrium_iff` | Equilibrium ⇔ centroid actions plus indifference at every interior cutoff. Sufficiency checks every deviation of every type. |
 | `tilt_exists_of_le` | Existence at `b₁` implies existence at every `b ∈ [0,b₁]`. |
 | `tilt_two_cells_iff` | `N = 2`: an equilibrium exists iff `b < 1/4 + e/12`. |
-| `tiltBiasSet_threshold` | The bias set is `[0, b̄)` or `[0, b̄]`. |
-| `tiltCriticalBias_zero` | `b̄_N(0) = 1/(2N(N−1))`. |
-| `tiltCriticalBias_pos_gt` / `_neg_lt` | For every `N ≥ 2` and every `e ∈ (0,1)` (resp. `(−1,0)`), `b̄_N(e) > b₀` (resp. `< b₀`). These are global, not just local. |
-| `tiltCriticalBias_hasDerivAt` | `e ↦ b̄_N(e)` is differentiable at `0` with derivative `(N² − N + 1)/(9N²(N−1)²)`. |
 
 The derivative values are:
 
@@ -80,7 +87,10 @@ Relative to `b₀`, the derivative is `τ_N = 2(N²−N+1)/(9N(N−1))`, which t
    Since `b̄` is a supremum over all equilibria and the bounds hold for every equilibrium, no
    separate "no other branches" argument is needed. It is built into the statement.
 
-## 3. General smooth tilts **[paper + numerics, NOT in Lean]**
+## 3. Conjecture for general smooth tilts **[paper + numerics, NOT in Lean]**
+
+> This section is a conjecture supported by a heuristic derivation and numerics. It is not
+> machine-checked and is not a contribution of the Lean package.
 
 For a general tilt `f_e = 1 + e g` with `∫₀¹ g = 0`, linearising the width recurrence at the
 uniform critical configuration gives a candidate first-order formula. That configuration has
@@ -165,18 +175,22 @@ Known, and not claimed here:
 * **Downward closedness of the existence set in `b`.** This follows from CS Lemma 6 and
   Theorem 1 under condition (M), which holds for this prior. Our Knaster–Tarski proof avoids
   (M), but that is a methodological remark, not a generalisation.
-* **Comparative statics of cutoffs.** Szalay (2012), Theorem 2 shows that under an MLRP shift
-  the cutoffs and actions increase, *provided an `N`-equilibrium exists under both priors*. It
-  does not give the critical bias, its sign of change, or its derivative.
-* **The two-cell threshold `b < E[θ]/2`.** This is folklore (for this prior, `1/4 + e/12`),
-  analogous to Kazıklı et al., Theorem 6.
+* **Comparative statics of cutoffs, conditional on existence.** Szalay (2012), Theorem 2
+  (checked against the primary source, SFB/TR 15 DP 386, Sept. 2012, p. 17) assumes that `f` and
+  `g` are log-concave and that the games under `f` and `g` *each have an equilibrium inducing `N`
+  distinct Receiver actions*. Under `b(ω) > 0` and a strictly increasing `g/f`, it concludes that
+  the cutoffs and actions are higher under `g`. The tilt family is log-concave and MLR-ordered in
+  `e`, so that theorem compares cutoffs only where existence is already known. It does not give
+  the critical bias, its sign of change, or its derivative.
+* **Log-concave priors: uniqueness and bin bounds.** Kazıklı et al. (arXiv:2012.08265) bound
+  the number of bins for log-concave priors. The two-cell threshold `b < E[θ]/2` is folklore
+  (for this prior, `1/4 + e/12`), analogous to their Theorem 6.
 
-Not found in the sources checked:
+Not found in the sources checked (this is a report on a limited search, not a priority claim):
 
 * the first-order formula for `d b̄_N/de` (general or linear `g`) and the constant
   `(N²−N+1)/(9N²(N−1)²)`;
-* a global strict sign statement for the critical bias under the linear tilt for `N ≥ 3`;
-* any machine-checked treatment of a non-uniform-prior CS game.
+* a global strict sign statement for the critical bias under the linear tilt for `N ≥ 3`.
 
 The global sign *might* be derivable from Szalay-type monotone comparative statics combined with
 a careful existence argument. We did not find it stated, and we do not claim that it is hard.
@@ -184,7 +198,7 @@ a careful existence argument. We did not find it stated, and we do not claim tha
 ## 5. Reproducing
 
 ```text
-lake build                               # 21 + 11 intended `sorry` warnings, all in Challenge.lean
+lake build                               # 6 intended `sorry` warnings, all in Challenge.lean
 ./scripts/verify-comparator.sh           # needs bwrap
 python3 research/tilt_critical_bias_check.py   # ~4 minutes, needs mpmath
 ```
