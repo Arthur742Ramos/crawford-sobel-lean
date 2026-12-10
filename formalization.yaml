@@ -1,0 +1,232 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Crawford–Sobel cheap talk: the uniform–quadratic example"
+  description: >-
+    A Lean 4 / Mathlib formalization of the uniform–quadratic example (Section 4) of
+    Crawford and Sobel, "Strategic Information Transmission" (Econometrica, 1982). The state
+    is uniform on [0,1], the receiver's loss is (a - θ)², the sender's loss is (a - θ - b)²,
+    and attention is restricted to pure equilibria whose sender strategy is an ordered
+    partition of [0,1] into N intervals of positive length, with either tie assignment at
+    the cutoffs. Equilibrium is the genuine pure-strategy Bayesian condition: the Bayes
+    posterior (proved to be uniform on the cell), receiver optimality over all real actions,
+    and sender optimality against every message for every type. From global obedience the
+    development derives cutoff indifference, the recurrence t(i+2) = 2t(i+1) - t(i) + 4b and
+    the closed form t(j) = j/N + 2bj(j - N). It proves that these cutoffs with midpoint actions
+    characterise the equilibria, that for b ≥ 0 a size-N equilibrium exists iff
+    2bN(N - 1) < 1, and that for fixed N and b its cutoffs and receiver actions are unique (the
+    sender strategy is not, since boundary types may send either adjacent message). It also covers the boundary, babbling and b = 0
+    cases. The receiver's ex-ante mean squared error is (Σ L³)/12 for cell lengths L, which in
+    equilibrium is (1/N² + 4b²(N² - 1))/12, and a size-(N+1) equilibrium, whenever it exists,
+    is strictly better for the receiver than the size-N one.
+  authors:
+    - "Arthur742Ramos"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Arthur742Ramos"
+
+classification:
+  arxiv: ["econ.TH"]
+  msc2020: ["91A28", "91A27", "91B44"]
+
+sources:
+  - title: "Strategic Information Transmission"
+    authors:
+      - "Vincent P. Crawford"
+      - "Joel Sobel"
+    id: "doi:10.2307/1913390"
+    type: "article"
+    location: "Econometrica 50(6) (1982), 1431–1451; Section 4 'An Example', pp. 1440–1442, equations (20)–(25), and the continuing example with b = 1/20, pp. 1443–1444. https://www.haverford.edu/sites/default/files/CrawfordSobel1982.pdf"
+    relationship: "formalizes"
+    note: >-
+      Formalizes the uniform–quadratic example of Section 4 restricted to pure ordered
+      interval-partition equilibria with positive-length cells: equations (20)–(21) (cutoff
+      arbitrage condition and recurrence), (22)–(23) (closed-form cutoffs), the bound
+      2N(N - 1)b < 1 defining N(b), and (25) (residual variance 1/(12N²) + b²(N² - 1)/3, here
+      written (1/N² + 4b²(N² - 1))/12). The worked example b = 1/20, with N(b) = 3 and size-3
+      cutoffs 0, 2/15, 7/15, 1, is the paper's own (p. 1443). Made explicit or added here:
+      uniqueness of cutoffs and receiver actions for fixed N and b within this class (the sender
+      strategy is not unique because of boundary tie choices), the boundary case, the explicit
+      tie choices in the b = 1/20 example, its exact MSE 43/2700, and the b = 1/12 boundary
+      illustration. The strict comparison
+      between sizes N and N+1 is an algebraic consequence of (25) together with the existence
+      condition; the paper states the related fact that the size-N(b) equilibrium minimizes
+      the residual variance.
+    license: "unknown (copyrighted journal article)"
+    author_endorsement: "not-contacted"
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Formalized: the uniform prior on [0,1]; quadratic losses with bias b; pure sender
+    strategies that are ordered interval partitions with N positive-length cells and arbitrary
+    boundary tie assignment; the pure-strategy Bayesian equilibrium predicate (Bayes posterior
+    via conditional measure, receiver optimality over all real actions, sender optimality
+    against all messages for all types). Proved: the posterior is uniform on each cell; the
+    unique receiver best response is the midpoint; cutoff indifference, the recurrence and the
+    closed form are necessary; the closed form with midpoint actions is sufficient; for b ≥ 0
+    existence iff 2bN(N - 1) < 1; uniqueness of the cutoffs and receiver actions for fixed N
+    and b (not of the sender strategy, whose boundary tie choices may differ); boundary (zero-width first cell, no
+    equilibrium); babbling for all b ≥ 0; all finite N for b = 0; ex-ante receiver MSE as
+    sum of cubes over 12 and the exact formula; strict receiver improvement from N to N+1
+    when the N+1 equilibrium exists; exact rational examples. The characterisation and
+    welfare theorems hold for any real b; existence and the boundary results assume b ≥ 0.
+    Not formalized: general priors and utilities, mixed strategies, non-interval or
+    off-path-message strategies, message spaces other than Fin N, the general Crawford–Sobel
+    theorems (Theorems 1–5), sender welfare, comparative statics beyond the example, and
+    fully revealing play at b = 0 (which is not ruled out).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: []
+      framework: "Claude Code (cloud session)"
+      tool_setup: "AI agent writing Lean in a cloud container with Lean v4.36.0, Mathlib v4.36.0, lake build, and the toolchain's lake comparator (Lean kernel, NanoDa, con-ron)"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "not tracked"
+      prompting_notes: "A single task prompt specifying the model, the equilibrium notion, the theorem list, and packaging requirements; the agent read the source PDF and wrote and checked all proofs."
+  spend_usd: "not tracked"
+  notes: >-
+    Statements, definitions and proofs were written by an AI agent from the task
+    specification and the source paper, then machine-checked with lake build, #print axioms
+    and lake comparator. Model identifiers are deliberately omitted from repository metadata.
+
+fidelity:
+  divergences: >-
+    (1) Only ordered interval-partition sender strategies with N positive-length cells and
+    message set Fin N are considered; the paper's Theorem 1 shows all equilibria are
+    essentially of this form, which is not formalized. (2) The paper's (A)/(20) arbitrage
+    condition is derived here from global sender optimality by a limit argument, rather than
+    assumed. (3) Strategies are pure; the paper allows mixed signaling rules. (4) The receiver's
+    optimality is required after every message of Fin N; with positive-length cells all
+    messages are on path. (5) The welfare comparison is stated for adjacent sizes N and N+1
+    and is an algebraic consequence of (25). (6) Characterisation and welfare theorems are
+    proved for all real b; the source assumes b > 0 (and the example uses b ≥ 0 here).
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    Machine-checked only: lake build, #print axioms on every advertised declaration (only
+    propext, Classical.choice and Quot.sound), and lake comparator with the Lean kernel, NanoDa
+    and con-ron. The statements were audited against Section 4 of the source by the authoring
+    agent. No independent human mathematical review yet.
+
+alignment:
+  namespace: "CrawfordSobel.Main"
+  statements:
+    - source: "Section 4: posterior after a partition signal (implicit in the computation of y(a_{i-1}, a_i), p. 1440)"
+      lean: "CrawfordSobel.Main.posterior_eq_uniform"
+      module: "Challenge"
+      status: "proved"
+      note: "Bayes posterior (conditional measure of the uniform prior) equals the uniform distribution on the closed cell, for any tie assignment."
+    - source: "Section 4: y(a_{i-1}, a_i) = (a_{i-1} + a_i)/2, p. 1440"
+      lean: "CrawfordSobel.Main.condExpLoss_eq_normalized_integral"
+      module: "Challenge"
+      status: "proved"
+      note: "Conditional expected loss equals the normalized cell integral."
+    - source: "Section 4: y(a_{i-1}, a_i) = (a_{i-1} + a_i)/2, p. 1440"
+      lean: "CrawfordSobel.Main.condExpLoss_eq"
+      module: "Challenge"
+      status: "proved"
+      note: "Closed form (a - midpoint)² + L²/12."
+    - source: "Section 4: y(a_{i-1}, a_i) = (a_{i-1} + a_i)/2, p. 1440"
+      lean: "CrawfordSobel.Main.receiver_bestResponse_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Unique best response among all real actions is the midpoint."
+    - source: "Section 4, equation (20) (specialization of condition (A)), p. 1441"
+      lean: "CrawfordSobel.Main.cutoff_indifference"
+      module: "Challenge"
+      status: "proved"
+      note: "Derived from global sender optimality and a limit argument, not assumed."
+    - source: "Section 4, equation (21), p. 1441"
+      lean: "CrawfordSobel.Main.cutoff_recurrence"
+      module: "Challenge"
+      status: "proved"
+      note: "a_{i+1} = 2a_i - a_{i-1} + 4b, indices shifted to t(i+2) = 2t(i+1) - t(i) + 4b."
+    - source: "Section 4, equations (22)–(23), pp. 1441–1442"
+      lean: "CrawfordSobel.Main.cutoffs_eq_csCutoff"
+      module: "Challenge"
+      status: "proved"
+      note: "t(j) = j/N + 2bj(j - N) for 0 ≤ j ≤ N."
+    - source: "Section 4, equations (21)–(23) and the partition-equilibrium conditions, pp. 1440–1442"
+      lean: "CrawfordSobel.Main.isEquilibrium_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Necessity and sufficiency; sufficiency checks every deviation for every type and any tie assignment."
+    - source: "Section 4: N(b) is the largest i with 2i(i - 1)b < 1, p. 1441"
+      lean: "CrawfordSobel.Main.exists_equilibrium_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "For b ≥ 0 and N ≥ 1, a size-N interval equilibrium exists iff 2bN(N - 1) < 1."
+    - source: "Section 4 (uniqueness of the solution of (21) with a_0 = 0, a_N = 1), p. 1441"
+      lean: "CrawfordSobel.Main.equilibrium_unique"
+      module: "Challenge"
+      status: "proved"
+      note: "For fixed N and b, any two size-N interval equilibria have the same cutoffs and receiver actions; made explicit here. The sender strategy is not unique: boundary types may send either adjacent message."
+    - source: "Section 4, strict inequality in the definition of N(b), p. 1441"
+      lean: "CrawfordSobel.Main.csCutoff_one_eq_zero_of_boundary"
+      module: "Challenge"
+      status: "proved"
+      note: "Boundary equality makes the first closed-form cell zero-width."
+    - source: "Section 4, strict inequality in the definition of N(b), p. 1441"
+      lean: "CrawfordSobel.Main.not_exists_equilibrium_of_boundary"
+      module: "Challenge"
+      status: "proved"
+      note: "No positive-length equilibrium at the boundary."
+    - source: "Section 4 / Theorem 1: an equilibrium of size one always exists"
+      lean: "CrawfordSobel.Main.exists_babbling"
+      module: "Challenge"
+      status: "proved"
+      note: "Babbling (N = 1) exists for every b ≥ 0."
+    - source: "Section 4: as b → 0 finer partitions become possible, p. 1441"
+      lean: "CrawfordSobel.Main.exists_equilibrium_of_b_eq_zero"
+      module: "Challenge"
+      status: "proved"
+      note: "For b = 0 every finite N ≥ 1 is an equilibrium size, with cutoffs j/N; full revelation is not addressed."
+    - source: "Section 4, equation (25) (first equality), p. 1442"
+      lean: "CrawfordSobel.Main.receiverMSE_eq_sum_cubes"
+      module: "Challenge"
+      status: "proved"
+      note: "Ex-ante receiver loss is Σ L³/12, computed from uniform integrals over the cells."
+    - source: "Section 4, equation (25), p. 1442"
+      lean: "CrawfordSobel.Main.receiverMSE_of_isEquilibrium"
+      module: "Challenge"
+      status: "proved"
+      note: "(1/N² + 4b²(N² - 1))/12 = 1/(12N²) + b²(N² - 1)/3."
+    - source: "Section 4, discussion after (25), p. 1442"
+      lean: "CrawfordSobel.Main.receiverMSE_lt_of_succ"
+      module: "Challenge"
+      status: "adapted"
+      note: "Algebraic consequence of (25) and the existence condition: the size-(N+1) equilibrium strictly lowers the receiver's ex-ante loss."
+    - source: "Section 4, continuing example with b = 1/20, p. 1443 (N(b) = 3; size-3 cutoffs 0, 2/15, 7/15, 1)"
+      lean: "CrawfordSobel.Main.example_isEquilibrium"
+      module: "Challenge"
+      status: "proved"
+      note: "b = 1/20, N = 3: cutoffs 0, 2/15, 7/15, 1 as in the paper; actions 1/15, 3/10, 11/15 (consistent with the sender payoffs on p. 1443). The exact MSE 43/2700 is derived here from (25), not stated in the source."
+    - source: "Section 4, continuing example with b = 1/20, p. 1443"
+      lean: "CrawfordSobel.Main.example_both_tie_assignments"
+      module: "Challenge"
+      status: "proved"
+      note: "The equilibrium is the paper's; the two explicit boundary tie choices (exampleLow, exampleHigh) are added here, and both are equilibria."
+    - source: "Section 4, continuing example with b = 1/20, p. 1443 (N(b) = 3)"
+      lean: "CrawfordSobel.Main.example_no_size_four"
+      module: "Challenge"
+      status: "proved"
+      note: "b = 1/20 admits no size-4 interval equilibrium, as follows from the paper's N(b) = 3."
+    - source: "Additional illustration (not in the source)"
+      lean: "CrawfordSobel.Main.example_zero_width"
+      module: "Challenge"
+      status: "proved"
+      note: "b = 1/12, N = 3 is the boundary case: zero-width first cell, no size-3 equilibrium, size 2 exists."
+
+acknowledgements: "Built on Lean 4 and Mathlib; packaged following the PalomarTemplate layout (Apache-2.0)."
