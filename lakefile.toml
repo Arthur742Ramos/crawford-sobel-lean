@@ -1,6 +1,6 @@
 name = "CrawfordSobel"
 version = "0.1.0"
-defaultTargets = ["CrawfordSobel", "Challenge", "Solution"]
+defaultTargets = ["CrawfordSobel", "Challenge", "Solution", "GeneralTilt"]
 
 [[require]]
 name = "mathlib"
@@ -17,3 +17,7 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+
+[[lean_lib]]
+name = "GeneralTilt"
+roots = ["GeneralTilt"]
