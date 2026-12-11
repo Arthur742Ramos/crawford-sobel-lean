@@ -87,10 +87,14 @@ Relative to `b₀`, the derivative is `τ_N = 2(N²−N+1)/(9N(N−1))`, which t
    Since `b̄` is a supremum over all equilibria and the bounds hold for every equilibrium, no
    separate "no other branches" argument is needed. It is built into the statement.
 
-## 3. Conjecture for general smooth tilts **[paper + numerics, NOT in Lean]**
+## 3. General smooth tilts (originally a conjecture; now proved, see GENERAL_TILT_THRESHOLD.md)
 
-> This section is a conjecture supported by a heuristic derivation and numerics. It is not
-> machine-checked and is not a contribution of the Lean package.
+> **Update.** The formula below is now a theorem for every continuous `g`, proved on paper and
+> machine-checked in the `GeneralTilt` library (`CrawfordSobel.GeneralTilt.genCriticalBias_hasDerivAt_C1` and
+> the variants listed in [`GENERAL_TILT_THRESHOLD.md`](GENERAL_TILT_THRESHOLD.md) §7). Blockers
+> (B1)–(B2) below are resolved there by a squeeze argument: an exact identity, an explicit
+> localisation, and Knaster–Tarski with a linearised post-fixed profile. The text of this
+> section is kept as originally written.
 
 For a general tilt `f_e = 1 + e g` with `∫₀¹ g = 0`, linearising the width recurrence at the
 uniform critical configuration gives a candidate first-order formula. That configuration has
@@ -192,8 +196,13 @@ Not found in the sources checked (this is a report on a limited search, not a pr
   `(N²−N+1)/(9N²(N−1)²)`;
 * a global strict sign statement for the critical bias under the linear tilt for `N ≥ 3`.
 
-The global sign *might* be derivable from Szalay-type monotone comparative statics combined with
-a careful existence argument. We did not find it stated, and we do not claim that it is hard.
+**Correction (later audit).** Chen and Gordon, *Information transmission in nested sender–receiver
+games* (HAL hal-00973071, 2014; reported as *Economic Theory* 58(3), 2015), Theorem 1(i), stated
+without condition (M), transfers existence of a κ-cell equilibrium to any game whose receiver
+prior MLR-dominates. Since `f_e / f_0 = 1 + e(2θ − 1)` is increasing for `e > 0`, this already
+implies the **weak** global sign statements `b̄_N(e) ≥ b̄_N(0)` (`e > 0`) and `≤` (`e < 0`). The
+strict versions and the derivative are not stated there. This paper was missing from the audit
+above.
 
 ## 5. Reproducing
 

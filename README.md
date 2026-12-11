@@ -116,17 +116,64 @@ their bound `2bN(N − 1) < 1`. Known results that this note does **not** claim:
 * **Downward closedness in `b`** follows from Crawford–Sobel's condition (M), which holds for this
   prior. The Knaster–Tarski proof here is a different route, not a generalisation.
 
+* **Existence transfer under MLR shifts.** Chen and Gordon, *Information transmission in nested
+  sender–receiver games* (HAL hal-00973071, 2014; reported as *Economic Theory* 58(3), 2015),
+  Theorem 1(i), stated without condition (M). If the receiver's prior MLR-dominates, existence of
+  an `N`-cell equilibrium transfers, so the maximal size can only rise. For the linear tilt this
+  already gives the **weak** forms `b̄_N(e) ≥ b̄_N(0)` for `e > 0` and `≤` for `e < 0`. Earlier
+  versions of this README missed that paper.
+
 In the sources we checked we did not find the exact derivative of the critical bias in the prior
-skew or the global sign statement for `N ≥ 3`. The sign might well follow from Szalay-type
-monotone comparative statics together with a careful existence argument. This repository does not
-claim priority for either result.
+skew, or the **strict** global sign statements for `N ≥ 3`. This repository does not claim
+priority for either result.
 
-## Separate, not machine-checked: general tilts
+## General prior perturbations (machine-checked, outside the Comparator surface)
 
-[`research/TILT_COMPARATIVE_STATICS.md`](research/TILT_COMPARATIVE_STATICS.md) records a
-**conjectured** first-order formula for general smooth tilts `1 + e·g`, with numerical evidence from
-[`research/tilt_critical_bias_check.py`](research/tilt_critical_bias_check.py). It is not proved,
-not checked in Lean, and not a contribution of this package.
+The `GeneralTilt` library and the manuscript
+[`research/GENERAL_TILT_THRESHOLD.md`](research/GENERAL_TILT_THRESHOLD.md) settle the formula that
+earlier notes only conjectured.
+
+For the prior density `1 + ε h` on `[0,1]`, where `h` is continuous (in particular any
+`h ∈ C¹[0,1]` with `∫ h = 0`), and every `N ≥ 2`, the critical bias `b̄_N(ε)` of size-`N`
+equilibria is differentiable at `ε = 0`:
+
+    b̄_N'(0) = Σ_{j=1}^{N−1} (N − j)(d_j + d_{j+1}) / (N(N − 1)).
+
+Here `d_j` is the uniform within-cell covariance of `θ` and `h` on the `j`-th critical cell
+`[x_{j−1}, x_j]`, with `x_i = i(i−1)/(N(N−1))` and `d_1 = 0`.
+
+* `CrawfordSobel.GeneralTilt.genCriticalBias_hasDerivAt_C1` states this exactly for `h ∈ C¹[0,1]` with zero
+  integral. The equilibrium notion is the genuine Bayesian one used everywhere else in the
+  repository.
+* The linear tilt is recovered independently from the general formula
+  (`CrawfordSobel.GeneralTilt.tiltCriticalBias_hasDerivAt'`).
+* For `N = 3` and `h = ±(6θ² − 6θ + 1)`, both priors have mean `1/2` but the threshold slopes are
+  `∓1/162` (`CrawfordSobel.GeneralTilt.legendre2_threshold_derivative`).
+
+* **C¹ refinement** (`CrawfordSobel.GeneralTilt.genCriticalBias_C1`, for `h ∈ C¹[0,1]`):
+  * near `ε = 0`, the bias set is exactly `[0, B(ε))` with `B` C¹;
+  * near-threshold equilibria form one C¹ branch parametrised by the first cutoff;
+  * along the branch the bias strictly decreases, with slope `−1/(2(N−1))` at `(0,0)`.
+
+  This uses Mathlib's C¹ implicit function theorem.
+* **All pure-strategy equilibria.** Every pure-strategy equilibrium whose `N` messages have positive
+  probability and distinct actions is an interval equilibrium
+  (`CrawfordSobel.GeneralTilt.genBiasSetAll_eq_genBiasSet`). So both results also hold for the
+  critical bias over all such equilibria (`genCriticalBiasAll_hasDerivAt`,
+  `genCriticalBiasAll_contDiffAt`).
+* **Message merging.** Equilibria may use any finite message set, pool several messages into one
+  action, or include off-path messages. If such an equilibrium induces `N` distinct on-path actions
+  and has null-measurable message sets, it merges into an `N`-cell interval equilibrium at the same
+  bias (`CrawfordSobel.GeneralTilt.genBiasSetPool_eq_genBiasSet`). So both results hold in that
+  generality too (`genCriticalBiasPool_hasDerivAt`, `genCriticalBiasPool_contDiffAt`).
+* **Null-measurability is needed.** Without it the reduction fails. Under the uniform prior with
+  `N = 2`, a Steinhaus-type non-measurable set gives an equilibrium with two on-path actions at
+  bias `27/100`, above the interval threshold `1/4`
+  (`CrawfordSobel.GeneralTilt.genBiasSetPoolAny_ne`, `exists_not_nullMeasurableSet`).
+
+Numerical cross-checks are in
+[`research/general_tilt_threshold_check.py`](research/general_tilt_threshold_check.py).
+None of this is on the Comparator surface.
 
 ## Library (machine-checked, outside the Comparator surface)
 
@@ -150,7 +197,9 @@ These are compiled by `lake build`, but Comparator does not check them.
 * `Solution.lean`: the same statements with proofs, generated from `Challenge.lean`.
 * `CrawfordSobel/`: the development. The first block of `Defs.lean` is the Challenge definitions,
   verbatim and in the same order; the definitions used only by the library follow it.
-* `research/`: the labelled research note and numerical script (not machine-checked).
+* `GeneralTilt/`, `CrawfordSobel.GeneralTilt.lean`: the general-perturbation library (machine-checked, not
+  compared by Comparator).
+* `research/`: the labelled research notes and numerical scripts (scripts are not machine-checked).
 * `formalization.yaml`: metadata (v0.4), including sources, scope, divergences and alignment.
 * `LICENSE`: Apache-2.0. Cited papers keep their own copyright.
 * `scripts/`, `test/`, `Gemfile*`, `docbuild/`: checks and the documentation build, adapted from
