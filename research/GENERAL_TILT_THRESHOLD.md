@@ -1,12 +1,12 @@
 # The local existence threshold of N-cell cheap talk under a general prior perturbation
 
-> **Status.** Theorem 1 below is machine-checked in Lean 4 / Mathlib, in the `GeneralTilt`
-> library of this repository, under a *weaker* hypothesis (continuous `h`) than requested
-> (`h ∈ C¹[0,1]`). The check uses `lake build`, and `#print axioms` reports only `propext`,
-> `Classical.choice` and `Quot.sound`. It is **not** part of the Comparator surface
+> **Status.** Theorems 1 and 2 below are machine-checked in Lean 4 / Mathlib, in the `GeneralTilt`
+> library of this repository. Theorem 1 is checked under a *weaker* hypothesis (continuous `h`)
+> than requested (`h ∈ C¹[0,1]`), and Theorem 2 for `h ∈ C¹[0,1]`. Both are also checked for the
+> critical bias over **all** pure-strategy size-`N` equilibria, not only interval ones
+> (Proposition D, §4b). The check uses `lake build`, and `#print axioms` reports only `propext`,
+> `Classical.choice` and `Quot.sound`. None of this is part of the Comparator surface
 > (`Challenge.lean`/`Solution.lean` are unchanged).
->
-> Theorem 2 (the C¹ refinement via the implicit function theorem) is proved here on paper only.
 >
 > Statements about the literature report what a search found and did not find. They are not a
 > priority claim.
@@ -249,9 +249,42 @@ gives `b = β(a_1, ε)` with `a_1 > 0`, hence `b < β(0,ε)`, a contradiction.
 The bias set is therefore exactly `[0, B(ε))` with `B(ε) = β(0, ε)`, which is C¹ with
 `B'(0) = (★)`. ∎
 
-(Lean formalises Theorem 1 by the route of §3 rather than this one. The Mathlib IFT
-`ContDiffAt.implicitFunction` is available, but the C¹ property of the parametric centroid is not
-formalised; see §7.)
+**Lean.** Theorem 1 is formalised by the route of §3. Theorem 2 is formalised by this route,
+with two simplifications:
+
+* *Compactness replaced by an estimate.* The compactness step is replaced by the explicit
+  localisation of Step 1 (§3). Every solution with `b ≥ B(ε) − δ_b` satisfies
+  `|a_j − x_j| ≤ 6N²(κ + γ)`, so it lies in the IFT neighbourhood for small `|ε|`.
+* *Slope from the explicit solution.* The slope `∂β/∂x_1(0,0) = −1/(2(N−1))` is read off the
+  explicit `ε = 0` solution `a_i = s i + 2β i(i−1)`, `β = (1 − sN)/(2N(N−1))`, using IFT
+  uniqueness. Strict monotonicity on a box then follows from continuity of `Dβ`.
+
+The C¹ extension of `h` is obtained by integrating the clamped derivative,
+`ĥ(θ) = h(0) + ∫₀^θ h'(clamp θ')dθ'`. Joint C¹ regularity of `Y` on the diagonal follows from
+`ContDiff.parametric_intervalIntegral` applied to the `u`-parametrisation. Mathlib's
+`ContDiffAt.implicitFunction` is applied on `(ℝ × ℝ) × (Fin (N−1) → ℝ)`. The partial Jacobian is
+shown invertible by computing it along lines (`G` is affine in `z` at `ε = 0`) and using
+injectivity in finite dimension.
+
+## 4b. All pure-strategy equilibria are interval equilibria
+
+**Proposition D.** Let `(σ, y)` be any pure-strategy equilibrium (§1) with messages `Fin N`. Assume
+every message is sent with positive prior probability and the `N` actions are distinct. No
+measurability or monotonicity of `σ` is assumed. After relabelling messages so that `y` increases,
+`σ` is an interval strategy for the cutoffs `t_0 = 0`, `t_j = clamp((y_{j−1}+y_j)/2 − b)`,
+`t_N = 1`, and `0 = t_0 < t_1 < ⋯ < t_N = 1`. Conversely, every interval equilibrium has distinct
+actions and messages of positive probability. Hence, for `|ε| H < 1`, the bias set over all such
+equilibria equals the interval bias set.
+
+*Proof.* Comparing the sender's loss at `y_m` with `y_{m±1}` gives
+`t_m ≤ θ ≤ t_{m+1}` for every `θ ∈ [0,1]` sending `m`. If `t_{m+1} ≤ t_m`, then
+`σ⁻¹{m} ⊆ {t_m} ∪ [0,1]ᶜ`, which is null for the prior, a contradiction. Conversely, the actions are
+the cell centroids, and these increase strictly by (P1). ∎
+
+This is Crawford–Sobel's partition result specialised to `1 + εh` and to the equilibrium notion
+used here. Pooling several messages into one action, or using messages with zero probability,
+reduces to this case after merging or discarding messages. That reduction is standard and is not
+formalised.
 
 ## 5. Checks
 
@@ -336,6 +369,11 @@ Lean, in the `GeneralTilt` library, with no `sorry`:
 | `CrawfordSobel.GeneralTilt.genCriticalBias_hasDerivAt_C1` | Theorem 1 exactly as requested. `h ∈ C¹[0,1]` (`ContDiffOn ℝ 1 h (Icc 0 1)`) and `∫₀¹ h = 0` give: near `ε = 0` the prior is a probability measure with positive density, `b̄_N(0) = 1/(2N(N−1))`, and `HasDerivAt` with the one-based formula (★). |
 | `CrawfordSobel.GeneralTilt.genCriticalBias_hasDerivAt_of_continuousOn` | The same conclusion for `h` only continuous on `[0,1]`. |
 | `CrawfordSobel.GeneralTilt.genCriticalBias_hasDerivAt` | The same for continuous `h : ℝ → ℝ`. |
+| `CrawfordSobel.GeneralTilt.genCriticalBias_C1` | **Theorem 2** for `h ∈ C¹[0,1]`. There are `ε₁, δ, δ_b > 0`, `β`, `α` such that `β(0,0) = b₀`, `∂_sβ(0,0) = −1/(2(N−1))`, and `ε ↦ β(0,ε)` has derivative (★) at `0`. For `\|ε\| < ε₁`: the bias set is exactly `[0, β(0,ε))`; the critical bias equals `β(0,ε)` and is C¹; `β` and `α` are jointly C¹ for `\|s\| < δ`; `s ↦ β(s,ε)` is strictly decreasing on `[0,δ)`; each `0 < s < δ` gives an equilibrium with cutoffs `α(s,ε)` and first cutoff `s`; and every equilibrium with bias `≥ β(0,ε) − δ_b` lies on this branch. |
+| `CrawfordSobel.GeneralTilt.sys_C1_threshold` | §4 for an abstract centroid family that is C¹ at `{0} × [0,1]²` and equals the midpoint at `ε = 0`. |
+| `CrawfordSobel.GeneralTilt.exists_contDiff_extension`, `contDiffAt_genCentroid`, `isInvertible_partial` | C¹ extension of `h`; joint C¹ regularity of the extended centroid, including the diagonal; invertible Jacobian. |
+| `CrawfordSobel.GeneralTilt.isIntervalStrategy_of_equilibrium`, `genBiasSetAll_eq_genBiasSet` | Proposition D. |
+| `CrawfordSobel.GeneralTilt.genCriticalBiasAll_hasDerivAt`, `genCriticalBiasAll_contDiffAt`, `genBiasSetAll_eventually_eq` | Theorems 1 and 2 for the critical bias over all pure-strategy size-`N` equilibria. |
 | `CrawfordSobel.GeneralTilt.genBiasSet_eq_sysBiasSet`, `gen_isEquilibrium_iff`, `gen_receiver_bestResponse_iff` | Lemma A for the genuine Bayesian model (posterior via `ProbabilityTheory.cond`, all-action receiver, all-deviation sender). |
 | `CrawfordSobel.GeneralTilt.sysCriticalBias_hasDerivAt` | §3 for an abstract centroid family (hypotheses P1–P3). |
 | `CrawfordSobel.GeneralTilt.sys_exists_of_postfixed`, `sysBiasSet_downward` | Lemma C. |
@@ -344,16 +382,11 @@ Lean, in the `GeneralTilt` library, with no `sorry`:
 | `CrawfordSobel.GeneralTilt.tiltCriticalBias_hasDerivAt'`, `candSlope_linCov` | Linear tilt recovered from (★). |
 | `CrawfordSobel.GeneralTilt.legendre2_threshold_derivative`, `legendre2_prior_mean`, `candSlope_three_quad` | N = 3 example. |
 
-**Not formalised (open in Lean):**
+**Not formalised (scope limits, not gaps in the stated theorems):**
 
-* Theorem 2: C¹ dependence of `b̄_N` near `0`, the IFT branch, strict monotonicity in `x_1`, and
-  the exact form `[0, B(ε))` of the bias set. The Lean development proves differentiability at
-  `0` only, plus downward closedness (`sysBiasSet_downward`).
-  * What is missing for Theorem 2 is the C¹ regularity of the parametric centroid on the diagonal
-    (differentiation under the integral sign) and the bookkeeping for
-    `ContDiffAt.implicitFunction` on `Fin (N−1) → ℝ`.
-* That all equilibria are interval partitions (CS Theorem 1) is assumed by the strategy class, as
-  in the rest of the repository.
+* In Proposition D, a "size-`N` equilibrium" means `N` messages, each with positive probability
+  and a distinct action. The standard reduction from equilibria that pool messages or use
+  zero-probability messages is not formalised.
 * Mixed strategies and non-quadratic utilities are out of scope.
-* The new results are not on the Comparator surface. `Challenge.lean`, `Solution.lean`,
-  `comparator.json` and the Palomar metadata are unchanged.
+* The results are not on the Comparator surface, which by instruction was left unchanged:
+  `Challenge.lean`, `Solution.lean`, `comparator.json` and the Palomar metadata are as on `main`.

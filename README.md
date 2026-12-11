@@ -135,7 +135,7 @@ earlier notes only conjectured.
 
 For the prior density `1 + ε h` on `[0,1]`, where `h` is continuous (in particular any
 `h ∈ C¹[0,1]` with `∫ h = 0`), and every `N ≥ 2`, the critical bias `b̄_N(ε)` of size-`N`
-interval equilibria is differentiable at `ε = 0`:
+equilibria is differentiable at `ε = 0`:
 
     b̄_N'(0) = Σ_{j=1}^{N−1} (N − j)(d_j + d_{j+1}) / (N(N − 1)).
 
@@ -150,7 +150,18 @@ Here `d_j` is the uniform within-cell covariance of `θ` and `h` on the `j`-th c
 * For `N = 3` and `h = ±(6θ² − 6θ + 1)`, both priors have mean `1/2` but the threshold slopes are
   `∓1/162` (`CrawfordSobel.GeneralTilt.legendre2_threshold_derivative`).
 
-A C¹ refinement via the implicit function theorem is proved in the manuscript but **not** in Lean.
+* **C¹ refinement** (`CrawfordSobel.GeneralTilt.genCriticalBias_C1`, for `h ∈ C¹[0,1]`):
+  * near `ε = 0`, the bias set is exactly `[0, B(ε))` with `B` C¹;
+  * near-threshold equilibria form one C¹ branch parametrised by the first cutoff;
+  * along the branch the bias strictly decreases, with slope `−1/(2(N−1))` at `(0,0)`.
+
+  This uses Mathlib's C¹ implicit function theorem.
+* **All pure-strategy equilibria.** Every pure-strategy equilibrium whose `N` messages have positive
+  probability and distinct actions is an interval equilibrium
+  (`CrawfordSobel.GeneralTilt.genBiasSetAll_eq_genBiasSet`). So both results also hold for the
+  critical bias over all such equilibria (`genCriticalBiasAll_hasDerivAt`,
+  `genCriticalBiasAll_contDiffAt`).
+
 Numerical cross-checks are in
 [`research/general_tilt_threshold_check.py`](research/general_tilt_threshold_check.py).
 None of this is on the Comparator surface.
