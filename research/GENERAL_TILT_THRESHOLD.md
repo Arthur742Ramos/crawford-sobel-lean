@@ -3,8 +3,9 @@
 > **Status.** Theorems 1 and 2 below are machine-checked in Lean 4 / Mathlib, in the `GeneralTilt`
 > library of this repository. Theorem 1 is checked under a *weaker* hypothesis (continuous `h`)
 > than requested (`h ∈ C¹[0,1]`), and Theorem 2 for `h ∈ C¹[0,1]`. Both are also checked for the
-> critical bias over **all** pure-strategy size-`N` equilibria, not only interval ones
-> (Proposition D, §4b). The check uses `lake build`, and `#print axioms` reports only `propext`,
+> critical bias over **all** pure-strategy size-`N` equilibria, not only interval ones. This
+> covers any finite message set with pooling and off-path messages (Propositions D and E, §4b;
+> null-measurable message sets). The check uses `lake build`, and `#print axioms` reports only `propext`,
 > `Classical.choice` and `Quot.sound`. None of this is part of the Comparator surface
 > (`Challenge.lean`/`Solution.lean` are unchanged).
 >
@@ -282,9 +283,25 @@ equilibria equals the interval bias set.
 the cell centroids, and these increase strictly by (P1). ∎
 
 This is Crawford–Sobel's partition result specialised to `1 + εh` and to the equilibrium notion
-used here. Pooling several messages into one action, or using messages with zero probability,
-reduces to this case after merging or discarding messages. That reduction is standard and is not
-formalised.
+used here.
+
+**Proposition E (message merging).** Allow any finite message set `Fin M`, pooling (several
+messages with the same action) and off-path messages (prior probability zero, arbitrary actions).
+Assume each `σ⁻¹{m}` is null-measurable for the prior. Call the equilibrium size `N` if it has
+exactly `N` distinct on-path actions `e_1 < ⋯ < e_N`. Then there is an interval equilibrium with `N`
+messages at the same bias. Conversely, every interval equilibrium is of this kind with `M = N`.
+
+*Proof.* Send `θ` to the index of `y(σ(θ))` if that action is on path, and otherwise to a sender-best
+on-path action. This merged strategy is sender-optimal, its messages have positive probability, and
+its actions are distinct. Proposition D therefore makes it an interval strategy for cutoffs
+`t_0 < ⋯ < t_N`. Receiver optimality after each on-path message `m` gives
+`∫_{σ⁻¹{m}} (θ − y_m) dμ = 0`. Summing over the pooled messages with action `e_k` uses additivity
+of `μ`, which is where null-measurability is needed. The union of those message sets equals cell `k`
+up to `μ`-null sets: off-path messages and the cell endpoints. So `∫_{cell k} (θ − e_k) dμ = 0`,
+i.e. `e_k` is the centroid, and the merged strategy is an equilibrium. ∎
+
+The null-measurability hypothesis is used only for this additivity. For non-measurable message
+sets, `ProbabilityTheory.cond` is defined through measurable hulls and need not be additive.
 
 ## 5. Checks
 
@@ -374,6 +391,8 @@ Lean, in the `GeneralTilt` library, with no `sorry`:
 | `CrawfordSobel.GeneralTilt.exists_contDiff_extension`, `contDiffAt_genCentroid`, `isInvertible_partial` | C¹ extension of `h`; joint C¹ regularity of the extended centroid, including the diagonal; invertible Jacobian. |
 | `CrawfordSobel.GeneralTilt.isIntervalStrategy_of_equilibrium`, `genBiasSetAll_eq_genBiasSet` | Proposition D. |
 | `CrawfordSobel.GeneralTilt.genCriticalBiasAll_hasDerivAt`, `genCriticalBiasAll_contDiffAt`, `genBiasSetAll_eventually_eq` | Theorems 1 and 2 for the critical bias over all pure-strategy size-`N` equilibria. |
+| `CrawfordSobel.GeneralTilt.genBiasSetPool_eq_genBiasSet`, `genBiasSetPool_subset`, `receiver_moment` | Proposition E (message merging: any finite message set, pooling, off-path messages). |
+| `CrawfordSobel.GeneralTilt.genCriticalBiasPool_hasDerivAt`, `genCriticalBiasPool_contDiffAt`, `genBiasSetPool_eventually_eq` | Theorems 1 and 2 for the critical bias over size-`N` equilibria (`N` distinct on-path actions) with any finite message set. |
 | `CrawfordSobel.GeneralTilt.genBiasSet_eq_sysBiasSet`, `gen_isEquilibrium_iff`, `gen_receiver_bestResponse_iff` | Lemma A for the genuine Bayesian model (posterior via `ProbabilityTheory.cond`, all-action receiver, all-deviation sender). |
 | `CrawfordSobel.GeneralTilt.sysCriticalBias_hasDerivAt` | §3 for an abstract centroid family (hypotheses P1–P3). |
 | `CrawfordSobel.GeneralTilt.sys_exists_of_postfixed`, `sysBiasSet_downward` | Lemma C. |
@@ -384,9 +403,8 @@ Lean, in the `GeneralTilt` library, with no `sorry`:
 
 **Not formalised (scope limits, not gaps in the stated theorems):**
 
-* In Proposition D, a "size-`N` equilibrium" means `N` messages, each with positive probability
-  and a distinct action. The standard reduction from equilibria that pool messages or use
-  zero-probability messages is not formalised.
+* Proposition E assumes that the message sets `σ⁻¹{m}` are null-measurable for the prior.
+  Proposition D needs no measurability.
 * Mixed strategies and non-quadratic utilities are out of scope.
 * The results are not on the Comparator surface, which by instruction was left unchanged:
   `Challenge.lean`, `Solution.lean`, `comparator.json` and the Palomar metadata are as on `main`.

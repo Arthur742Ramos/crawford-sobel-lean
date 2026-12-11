@@ -161,6 +161,11 @@ Here `d_j` is the uniform within-cell covariance of `θ` and `h` on the `j`-th c
   (`CrawfordSobel.GeneralTilt.genBiasSetAll_eq_genBiasSet`). So both results also hold for the
   critical bias over all such equilibria (`genCriticalBiasAll_hasDerivAt`,
   `genCriticalBiasAll_contDiffAt`).
+* **Message merging.** Equilibria may use any finite message set, pool several messages into one
+  action, or include off-path messages. If such an equilibrium induces `N` distinct on-path actions
+  and has null-measurable message sets, it merges into an `N`-cell interval equilibrium at the same
+  bias (`CrawfordSobel.GeneralTilt.genBiasSetPool_eq_genBiasSet`). So both results hold in that
+  generality too (`genCriticalBiasPool_hasDerivAt`, `genCriticalBiasPool_contDiffAt`).
 
 Numerical cross-checks are in
 [`research/general_tilt_threshold_check.py`](research/general_tilt_threshold_check.py).

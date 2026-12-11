@@ -104,15 +104,15 @@ theorem sender_upper {σ : ℝ → Fin N} {y : Fin N → ℝ} (hy : StrictMono y
     exact le_max_of_le_right (le_min hθ.2 hmid)
   · exact hθ.2
 
-/-- **Partition structure.** In a pure-strategy equilibrium whose actions increase in the message
-label and whose messages all have positive prior probability, the strategy is an interval strategy
-for cutoffs with `N` cells of positive length. -/
+/-- **Partition structure.** If the sender's strategy is optimal against actions that increase in
+the message label (as in any equilibrium), and every message has positive prior probability, then
+the strategy is an interval strategy for cutoffs with `N` cells of positive length. -/
 theorem isIntervalStrategy_of_equilibrium (hN : 1 ≤ N) {σ : ℝ → Fin N} {y : Fin N → ℝ}
     (hy : StrictMono y) (hpos : ∀ m, 0 < genPrior h ε (σ ⁻¹' {m}))
-    (he : IsGenEquilibrium h ε b σ y) :
+    (hs : ∀ θ ∈ Icc (0 : ℝ) 1, ∀ m : Fin N, senderLoss b θ (y (σ θ)) ≤ senderLoss b θ (y m)) :
     IsCutoffs N (cutsOf N y b) ∧ IsIntervalStrategy (cutsOf N y b) σ := by
-  have hlow := fun θ hθ => sender_lower hy he.sender_optimal (θ := θ) hθ
-  have hup := fun θ hθ => sender_upper hy he.sender_optimal (θ := θ) hθ
+  have hlow := fun θ hθ => sender_lower hy hs (θ := θ) hθ
+  have hup := fun θ hθ => sender_upper hy hs (θ := θ) hθ
   refine ⟨⟨by simp [cutsOf], by simp [cutsOf]; omega, fun j hj => ?_⟩, fun θ hθ => ⟨hlow θ hθ, hup θ hθ⟩⟩
   by_contra hcon
   push Not at hcon
@@ -148,6 +148,26 @@ theorem genPrior_cell_pos {t : ℕ → ℝ} (ht : IsCutoffs N t) {m : ℕ} (hm :
   rw [← this] at hpos
   exact ENNReal.toReal_pos_iff.mp hpos |>.1
 
+/-- In an interval equilibrium the actions are distinct and every message has positive prior
+probability. -/
+theorem interval_injective_pos {t : ℕ → ℝ} {σ : ℝ → Fin N} {y : Fin N → ℝ} (ht : IsCutoffs N t)
+    (hσ : IsIntervalStrategy t σ) (he : IsGenEquilibrium h ε b σ y) :
+    Function.Injective y ∧ ∀ m, 0 < genPrior h ε (σ ⁻¹' {m}) := by
+  have hy := ((gen_isEquilibrium_iff hh hH hε ht hσ).mp he).1
+  have hmem : ∀ j, j < N → t j ≤ genCentroid h ε (t j) (t (j + 1)) ∧
+      genCentroid h ε (t j) (t (j + 1)) < t (j + 1) := fun j hj =>
+    genCentroid_mem hh hH hε (ht.nonneg hj.le) (ht.lt_succ j hj) (ht.le_one hj)
+  have hmono : StrictMono y := by
+    intro m m' hmm'
+    rw [hy m, hy m']
+    have hlt : (m : ℕ) < m' := hmm'
+    have h1 := (hmem m m.2).2
+    have h2 := (hmem m' m'.2).1
+    have h3 := ht.le_of_le (show (m : ℕ) + 1 ≤ m' by omega) m'.2.le
+    linarith
+  exact ⟨hmono.injective, fun m => (genPrior_cell_pos hh hH hε ht m.2).trans_le
+    (measure_mono ((hσ.Ioo_subset ht m).trans inter_subset_left))⟩
+
 theorem genBiasSetAll_eq_genBiasSet (hN : 1 ≤ N) : genBiasSetAll N h ε = genBiasSet N h ε := by
   ext b
   constructor
@@ -157,24 +177,11 @@ theorem genBiasSetAll_eq_genBiasSet (hN : 1 ≤ N) : genBiasSetAll N h ε = genB
     have hpos' : ∀ m, 0 < genPrior h ε ((π.symm ∘ σ) ⁻¹' {m}) := fun m => by
       have : (π.symm ∘ σ) ⁻¹' {m} = σ ⁻¹' {π m} := by ext θ; simp [Equiv.symm_apply_eq]
       rw [this]; exact hpos (π m)
-    obtain ⟨ht, hσ⟩ := isIntervalStrategy_of_equilibrium hN hπ hpos' he'
+    obtain ⟨ht, hσ⟩ := isIntervalStrategy_of_equilibrium hN hπ hpos' he'.sender_optimal
     exact ⟨hb, _, _, _, ht, hσ, he'⟩
   · rintro ⟨hb, t, σ, y, ht, hσ, he⟩
-    have hy := ((gen_isEquilibrium_iff hh hH hε ht hσ).mp he).1
-    have hmem : ∀ j, j < N → t j ≤ genCentroid h ε (t j) (t (j + 1)) ∧
-        genCentroid h ε (t j) (t (j + 1)) < t (j + 1) := fun j hj =>
-      genCentroid_mem hh hH hε (ht.nonneg hj.le) (ht.lt_succ j hj) (ht.le_one hj)
-    have hmono : StrictMono y := by
-      intro m m' hmm'
-      rw [hy m, hy m']
-      have hlt : (m : ℕ) < m' := hmm'
-      have h1 := (hmem m m.2).2
-      have h2 := (hmem m' m'.2).1
-      have h3 := ht.le_of_le (show (m : ℕ) + 1 ≤ m' by omega) m'.2.le
-      linarith
-    refine ⟨hb, σ, y, hmono.injective, fun m => ?_, he⟩
-    exact (genPrior_cell_pos hh hH hε ht m.2).trans_le
-      (measure_mono ((hσ.Ioo_subset ht m).trans inter_subset_left))
+    obtain ⟨hy, hpos⟩ := interval_injective_pos hh hH hε ht hσ he
+    exact ⟨hb, σ, y, hy, hpos, he⟩
 
 end Equal
 
