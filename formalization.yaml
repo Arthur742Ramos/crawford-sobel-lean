@@ -2,23 +2,28 @@
 version: "v0.4"
 
 project:
-  name: "Prior skew and the existence of Crawford–Sobel cheap-talk equilibria (linear tilt)"
+  name: "The Crawford–Sobel critical bias under general prior perturbations"
   description: >-
-    A Lean 4 / Mathlib research note on how skewing the prior changes when N-cell communication
-    is possible in the quadratic Crawford–Sobel cheap-talk game. The sender has upward bias b ≥ 0
-    and the uniform prior on [0,1] is replaced by the linear tilt 1 + e(2θ - 1), |e| < 1. The
-    equilibrium notion is the genuine pure-strategy one: the receiver best-responds among all
-    real actions under the Bayes posterior (ProbabilityTheory.cond of the tilted prior), and every
-    type weakly prefers its message to every message; sender strategies are ordered interval
-    partitions into N positive-length cells with either tie assignment. The critical bias
-    b̄_N(e) is the supremum of the biases admitting such an equilibrium. For every N ≥ 2 the
-    compared statements are: the existence set is [0, b̄) or [0, b̄]; b̄_N(0) = 1/(2N(N - 1));
-    b̄_N(e) is strictly above that value for every e in (0,1) and strictly below it for every e
-    in (-1,0) (a comparison with the uniform prior only, not monotonicity in e); and e ↦ b̄_N(e)
-    is differentiable at 0 with derivative (N² - N + 1)/(9N²(N - 1)²). A concrete N = 3 check
-    shows that at b = 1/12 a three-cell equilibrium exists for e = 1/2 but not for e = 0 or
-    e = -1/2. The supporting library, including the uniform Crawford–Sobel Section 4 example,
-    is machine-checked but outside the Comparator surface.
+    A Lean 4 / Mathlib research note on how a general perturbation of the uniform prior moves the
+    existence threshold of N-action communication in the quadratic Crawford–Sobel cheap-talk game.
+    The sender has upward bias b ≥ 0 and the prior on [0,1] has density 1 + ε h. A size-N
+    equilibrium is a pure-strategy perfect Bayesian equilibrium with any finite message set,
+    null-measurable message sets and exactly N distinct on-path actions; pooling and off-path
+    messages are allowed. The receiver best-responds among all real actions under the Bayes
+    posterior (ProbabilityTheory.cond), and every type in [0,1] weakly prefers its message to every
+    message. Mixed strategies are not modelled. The critical bias b̄_N(ε) is the supremum of the
+    biases admitting such an equilibrium. The compared statements are: for h continuous on [0,1]
+    and N ≥ 2, b̄_N(0) = 1/(2N(N - 1)) and b̄_N is differentiable at 0 with derivative
+    Σ_{j=1}^{N-1} (N - j)(d_j + d_{j+1})/(N(N - 1)), d_j the uniform covariance of θ and h on the
+    j-th uniform critical cell; for h ∈ C¹[0,1], near ε = 0 the bias set is exactly [0, b̄_N(ε))
+    with b̄_N positive and C¹; and for N = 3, b = 1/12 and every small ε > 0, the priors
+    1 ± ε(20θ³ - 30θ² + 12θ - 1), which are positive probability densities with the uniform mean
+    1/2 and variance 1/12, admit a size-3 equilibrium under + and none under -. The derivative
+    does not need ∫h = 0, because Bayes conditioning ignores the normalisation of the prior. The
+    supporting library (interval reduction, message merging, the implicit-function C¹ branch, the
+    linear-tilt results of the repository's earlier release, the uniform Section 4 example, and a
+    non-measurable counterexample showing why null-measurability is assumed) is machine-checked
+    but outside the Comparator surface.
   authors:
     - "Arthur742Ramos"
   license: "Apache-2.0"
@@ -39,9 +44,10 @@ sources:
     location: "Econometrica 50(6) (1982), 1431–1451; Section 4 'An Example', pp. 1440–1442, equations (20)–(25). https://www.haverford.edu/sites/default/files/CrawfordSobel1982.pdf"
     relationship: "adapts"
     note: >-
-      Supplies the game (quadratic losses, bias b, interval-partition equilibria) and, at e = 0,
-      the bound 2bN(N - 1) < 1 recovered by tiltCriticalBias_zero. The tilted prior and the
-      comparative statics of the critical bias are not in the source. The library also
+      Supplies the game (quadratic losses, bias b, partition equilibria, size measured by the
+      number of induced actions) and, at ε = 0, the uniform bound 2bN(N - 1) < 1, recovered as
+      the value b̄_N(0) = 1/(2N(N - 1)) in genCriticalBiasPool_hasDerivAt. The perturbed priors and
+      the comparative statics of the critical bias are not in the source. The library also
       formalizes the Section 4 uniform example (outside the Comparator surface).
     license: "unknown (copyrighted journal article)"
     author_endorsement: "not-contacted"
@@ -58,7 +64,23 @@ sources:
       increasing and b > 0, cutoffs and actions are higher under g, assuming that each game has
       an equilibrium inducing N distinct Receiver actions. It compares cutoffs conditional on
       existence and does not treat where existence stops (the critical bias), its sign of change,
-      or its derivative.
+      or its derivative. Its log-concavity and MLR hypotheses exclude non-monotone perturbations
+      such as the shifted Legendre polynomials used in the compared example.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Information transmission in nested sender–receiver games"
+    authors:
+      - "Ying Chen"
+      - "Sidartha Gordon"
+    id: "hal:hal-00973071"
+    type: "preprint"
+    location: "HAL preprint hal-00973071 (2014), Theorem 1(i); reported as published in Economic Theory 58(3), 2015 (published text not checked). https://hal.science/hal-00973071"
+    relationship: "background"
+    note: >-
+      Existence of a κ-cell equilibrium transfers to a nested game; with quadratic preferences
+      this covers a receiver prior that MLR-dominates. For nondecreasing h it gives the weak sign
+      b̄_N(ε) ≥ b̄_N(0) for ε > 0. It gives no magnitude, no derivative, and no statement for
+      non-monotone h.
     license: "unknown"
     author_endorsement: "not-contacted"
   - title: "Signaling Games for Log-Concave Distributions: Number of Bins and Properties of Equilibria"
@@ -74,8 +96,8 @@ sources:
     relationship: "background"
     note: >-
       Uniqueness and bounds on the number of bins for log-concave priors; no prior-perturbation
-      comparative statics of the critical bias. The two-cell threshold b < E[θ]/2 (1/4 + e/12
-      here, library only) is analogous to its Theorem 6 and is folklore.
+      comparative statics of the critical bias. The two-cell threshold b < E[θ]/2 (1/4 + e/12 for
+      the linear tilt, library only) is analogous to its Theorem 6 and is folklore.
     license: "arXiv non-exclusive distribution licence"
     author_endorsement: "not-contacted"
 
@@ -83,20 +105,25 @@ related_formalizations: []
 
 status:
   scope: >-
-    Compared (Comparator surface): for the quadratic Crawford–Sobel game with prior density
-    1 + e(2θ - 1) on [0,1], |e| < 1, bias b ≥ 0, pure interval-partition sender strategies with
-    N positive-length cells and any tie assignment, and the genuine equilibrium predicate (Bayes
-    posterior via ProbabilityTheory.cond, receiver optimality over all real actions, sender
-    optimality against all messages for all types in [0,1]): threshold structure of the bias set
-    (N ≥ 2); b̄_N(0) = 1/(2N(N - 1)); the strict sign of b̄_N(e) - b̄_N(0) for every e ≠ 0 in
-    (-1,1); the derivative (N² - N + 1)/(9N²(N - 1)²) at e = 0; and the N = 3, b = 1/12 example
-    at e = 1/2, 0, -1/2. Library only (machine-checked, not compared): the uniform Section 4
-    example of Crawford–Sobel, the tilted-prior posterior, centroid best response,
-    characterisation, downward closedness in b, the exact two-cell threshold, and the explicit
-    existence and nonexistence bounds. Not formalized: monotonicity of e ↦ b̄_N(e) between two
-    nonzero tilts (for N ≥ 3), general (nonlinear) tilts, whose first-order formula is only a
-    conjecture with numerical checks in research/TILT_COMPARATIVE_STATICS.md, second-order
-    behaviour, mixed or non-interval strategies, and general priors and utilities.
+    Compared (Comparator surface, namespace CrawfordSobel.GeneralTilt.Main): for the quadratic
+    Crawford–Sobel game with prior Lebesgue measure on [0,1] with density 1 + ε h, bias b ≥ 0, and
+    size-N equilibria defined as pure-strategy perfect Bayesian equilibria with any finite message
+    set Fin M, null-measurable message sets and exactly N distinct on-path actions (receiver
+    optimality over all real actions under ProbabilityTheory.cond; sender optimality against every
+    message, on or off path, for every type in [0,1]): (1) for h continuous on [0,1] and N ≥ 2,
+    the critical bias equals 1/(2N(N - 1)) at ε = 0 and has the covariance-formula derivative there;
+    (2) for h ∈ C¹[0,1] and N ≥ 2, for ε near 0 the bias set is exactly [0, b̄(ε)) with b̄(ε) > 0
+    and b̄ C¹ at ε; (3) for N = 3, b = 1/12 and all sufficiently small ε > 0, with
+    h = 20θ³ - 30θ² + 12θ - 1, both 1 + εh and 1 - εh are probability measures with positive density
+    on [0,1], mean 1/2 and variance 1/12, a size-3 equilibrium exists under 1 + εh and none under
+    1 - εh. Library only (machine-checked, not compared): the interval-equilibrium versions,
+    reduction of all pure equilibria with N positive-probability messages to interval equilibria,
+    message merging, the full C¹ branch theorem (genCriticalBias_C1), the N = 3 equal-mean quadratic
+    example, the linear-tilt theorems of the earlier release (threshold structure, global signs,
+    derivative, N = 3 separation), the uniform Section 4 example, and the counterexample showing
+    that null-measurability cannot be dropped from message merging (genBiasSetPoolAny_ne). Not
+    formalized: mixed strategies, non-quadratic utilities, non-measurable message sets in the
+    positive results, second-order behaviour, and any explicit value of the ε threshold in (3).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -111,7 +138,7 @@ automation:
         wall_time: "not tracked"
         spend_usd: "not tracked"
         hardware: "not tracked"
-      prompting_notes: "A single task prompt specifying the model, the equilibrium notion, the theorem list, and packaging requirements; the agent read the source PDF and wrote and checked all proofs."
+      prompting_notes: "Task prompts specifying the model, the equilibrium notion, the target theorems and the packaging requirements; the agent read the cited sources and wrote and checked all statements and proofs."
   spend_usd: "not tracked"
   notes: >-
     Statements, definitions and proofs were written by an AI agent from the task
@@ -120,57 +147,48 @@ automation:
 
 fidelity:
   divergences: >-
-    (1) Only ordered interval-partition sender strategies with N positive-length cells and
-    message set Fin N are considered; that all equilibria are of this form (CS Theorem 1) is not
-    formalized. (2) Strategies are pure. (3) The compared statements are new relative to the
-    cited sources (see research/TILT_COMPARATIVE_STATICS.md for the literature comparison); only
-    the e = 0 normalisation reproduces a source formula. (4) The critical bias is a supremum
-    over all equilibria in the class, so the statements are not about a selected branch.
-    (5) The sign theorems compare each tilt with e = 0; they do not assert monotonicity in e.
+    (1) Strategies are pure; mixed sender strategies are not modelled. (2) Message sets σ⁻¹{m} are
+    assumed null-measurable for the prior; GeneralTilt/NonMeasurable.lean shows that without this
+    the bias set can strictly grow (uniform prior, N = 2), so the assumption is a genuine scope
+    restriction, not a convenience. (3) Equilibrium size is the number of distinct on-path actions,
+    as in Crawford–Sobel; off-path actions are unrestricted reals (the posterior after an off-path
+    message is the zero measure), which only enlarges the equilibrium set, and the exact interval
+    result shows that it does not change the critical bias. (4) The prior is genPrior h ε, with
+    total mass 1 + ε∫h; theorems (1) and (2) do not assume ∫h = 0 because ProbabilityTheory.cond is
+    invariant under rescaling, while theorem (3) states normalisation and positivity explicitly.
+    (5) h enters only through its values on [0,1]. (6) The compared statements are local: (1) and
+    (2) hold at or near ε = 0, and (3) for all ε in some interval (0, ε₀) with ε₀ not computed.
+    (7) Only the value at ε = 0 reproduces a source formula; the rest is new relative to the cited
+    sources (see research/GENERAL_TILT_THRESHOLD.md §6; not a priority claim).
 
 review:
   status: "self-assessed"
   reviewers:
     - "none"
   notes: >-
-    Machine-checked only: lake build, #print axioms on every advertised declaration (only
-    propext, Classical.choice and Quot.sound), and lake comparator with the Lean kernel, NanoDa
-    and con-ron. The model definitions and compared statements were audited by the authoring
-    agent, and the hypotheses of Szalay (2012) Theorem 2 were checked against the primary
-    source. No independent human mathematical review yet.
+    Machine-checked only: lake build, #print axioms on every compared declaration (only propext,
+    Classical.choice and Quot.sound), and lake comparator with the Lean kernel, NanoDa and
+    con-ron. The model definitions and compared statements were audited by the authoring agent.
+    The literature comparison reports a limited search. No independent human mathematical review
+    yet.
 
 alignment:
-  namespace: "CrawfordSobel.Main"
+  namespace: "CrawfordSobel.GeneralTilt.Main"
   statements:
-    - source: "Section 4 bound 2N(N - 1)b < 1, restated for the tilted prior via the supremum"
-      lean: "CrawfordSobel.Main.tiltBiasSet_threshold"
-      module: "Challenge"
-      status: "adapted"
-      note: "Extension: the bias set is [0, b̄) or [0, b̄], b̄ = tiltCriticalBias N e, for N ≥ 2 and |e| < 1."
-    - source: "Section 4: N(b) is the largest i with 2i(i - 1)b < 1, p. 1441"
-      lean: "CrawfordSobel.Main.tiltCriticalBias_zero"
+    - source: "New statement; at ε = 0 it recovers the Section 4 bound 2N(N - 1)b < 1, p. 1441 (not a priority claim)"
+      lean: "CrawfordSobel.GeneralTilt.Main.genCriticalBiasPool_hasDerivAt"
       module: "Challenge"
       status: "proved"
-      note: "Normalisation: b̄_N(0) = 1/(2N(N - 1))."
+      note: "For h continuous on [0,1] and N ≥ 2: b̄_N(0) = 1/(2N(N - 1)) and HasDerivAt with Σ_{j=1}^{N-1} (N - j)(d_j + d_{j+1})/(N(N - 1)), over pooled finite-message equilibria."
     - source: "New statement (not found in the sources checked; not a priority claim)"
-      lean: "CrawfordSobel.Main.tiltCriticalBias_pos_gt"
+      lean: "CrawfordSobel.GeneralTilt.Main.genBiasSetPool_eventually_Ico"
       module: "Challenge"
       status: "proved"
-      note: "For every N ≥ 2 and e in (0,1), b̄_N(e) > 1/(2N(N - 1)). Comparison with e = 0 only."
-    - source: "New statement (not found in the sources checked; not a priority claim)"
-      lean: "CrawfordSobel.Main.tiltCriticalBias_neg_lt"
+      note: "For h ∈ C¹[0,1] and N ≥ 2: eventually near ε = 0, the bias set is Ico 0 b̄(ε), b̄(ε) > 0, and b̄ is C¹ at ε."
+    - source: "New example (not found in the sources checked; not a priority claim)"
+      lean: "CrawfordSobel.GeneralTilt.Main.shiftedLegendre3_fixed_bias_separation"
       module: "Challenge"
       status: "proved"
-      note: "For every N ≥ 2 and e in (-1,0), b̄_N(e) < 1/(2N(N - 1)). Comparison with e = 0 only."
-    - source: "New statement (not found in the sources checked; not a priority claim)"
-      lean: "CrawfordSobel.Main.tiltCriticalBias_hasDerivAt"
-      module: "Challenge"
-      status: "proved"
-      note: "Derivative (N² - N + 1)/(9N²(N - 1)²) at e = 0, by squeezing the difference quotient between first-order-sharp existence and nonexistence bounds valid for all equilibria."
-    - source: "Illustration (not in the source)"
-      lean: "CrawfordSobel.Main.tilt_three_cells_at_uniform_critical"
-      module: "Challenge"
-      status: "proved"
-      note: "N = 3, b = 1/12: a three-cell equilibrium exists at e = 1/2 and none exists at e = 0 or e = -1/2."
+      note: "N = 3, b = 1/12, small ε > 0: priors 1 ± ε(20θ³ - 30θ² + 12θ - 1) are positive probability densities with mean 1/2 and variance 1/12; a size-3 equilibrium exists under + and not under -."
 
 acknowledgements: "Built on Lean 4 and Mathlib; packaged following the PalomarTemplate layout (Apache-2.0)."

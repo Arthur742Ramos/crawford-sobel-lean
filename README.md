@@ -1,162 +1,195 @@
-# crawford-sobel-lean: prior skew and the existence of cheap-talk equilibria
+# crawford-sobel-lean: the Crawford–Sobel critical bias under general prior perturbations
 
 A machine-checked (Lean 4 / Mathlib) research note on one question about the quadratic
 Crawford–Sobel cheap-talk game:
 
-> When the prior over the sender's state is skewed away from uniform, does an `N`-cell
-> equilibrium survive larger or smaller conflicts of interest?
+> When the uniform prior over the sender's state is perturbed in an arbitrary direction, how does
+> the largest conflict of interest compatible with `N`-action communication move?
 
-## The result
+## The results
 
-The sender observes `θ ∈ [0,1]` and has upward bias `b ≥ 0`. The losses are `(a − θ)²` for the
-receiver and `(a − θ − b)²` for the sender. The uniform prior is replaced by the linearly tilted
-density
+The sender observes `θ ∈ [0,1]` and has upward bias `b ≥ 0`. Losses are `(a − θ)²` for the
+receiver and `(a − θ − b)²` for the sender. The prior has density
 
-    f_e(θ) = 1 + e(2θ − 1),   −1 < e < 1,
+    f_ε(θ) = 1 + ε h(θ)   on [0,1],
 
-which puts more weight on high states when `e > 0` and on low states when `e < 0`. Let
-`b̄_N(e)` be the **critical bias**: the supremum of the biases `b ≥ 0` at which an equilibrium
-with `N` positive-length interval cells exists. For every `N ≥ 2` the following are proved.
+for a perturbation direction `h` and size `ε`. Let `b̄_N(ε)` be the **critical bias**: the
+supremum of the biases `b ≥ 0` at which a size-`N` equilibrium exists (the equilibrium notion is
+below). Write `x_i = i(i − 1)/(N(N − 1))` for the uniform critical cutoffs and
+`d_j = Cov_{U[x_{j−1}, x_j]}(θ, h(θ))` for the uniform within-cell covariance of `θ` and `h` on the
+`j`-th critical cell (`d_1 = 0`, since that cell is degenerate).
 
-1. **Derivative at the uniform prior (exact).**
+1. **Exact threshold derivative** (`h` continuous on `[0,1]`, `N ≥ 2`).
 
-       d b̄_N / de |_{e=0} = (N² − N + 1) / (9 N² (N − 1)²).
+       b̄_N(0) = 1/(2N(N − 1)),      b̄_N'(0) = Σ_{j=1}^{N−1} (N − j)(d_j + d_{j+1}) / (N(N − 1)).
 
-   The values are `1/12`, `7/324`, `13/1296` and `7/1200` for `N = 2, 3, 4, 5`. Relative to
-   `b̄_N(0)` the elasticity is `2(N² − N + 1)/(9N(N − 1))`, which falls from `1/3` at `N = 2`
-   toward `2/9`.
-2. **Global sign relative to uniform.** `b̄_N(e) > b̄_N(0)` for **every** `e ∈ (0,1)`, and
-   `b̄_N(e) < b̄_N(0)` for **every** `e ∈ (−1,0)`. Each tilt is compared with the uniform prior
-   only. Nothing is proved about two nonzero tilts, and strict monotonicity of `e ↦ b̄_N(e)` is
-   **not** claimed. The exception is `N = 2`, where the library's exact threshold
-   `tilt_two_cells_iff` (`b < 1/4 + e/12`) makes it immediate.
-3. **Threshold and normalisation.** The set of biases supporting an `N`-cell equilibrium is
-   `[0, b̄_N(e))` or `[0, b̄_N(e)]`, and `b̄_N(0) = 1/(2N(N − 1))`, the Crawford–Sobel bound.
-4. **A concrete separation, `N = 3`.** At the fixed bias `b = 1/12` (the uniform critical bias for
-   three cells), a three-cell equilibrium exists when `e = +1/2` but not when `e = 0` or
-   `e = −1/2`.
+   So to first order only the within-cell slopes of `h` on the uniform critical partition matter,
+   with heavier weight on low cells. The linear tilt `h = 2θ − 1` gives the earlier closed form
+   `(N² − N + 1)/(9N²(N − 1)²)`.
+2. **Smooth exact existence interval** (`h ∈ C¹[0,1]`, `N ≥ 2`). For every `ε` near `0` the set of
+   biases admitting a size-`N` equilibrium is exactly `[0, b̄_N(ε))`, with `b̄_N(ε) > 0` and `b̄_N`
+   continuously differentiable. In particular the threshold is attained by no equilibrium.
+3. **Same mean and variance, opposite fate at a fixed bias** (`N = 3`, `b = 1/12`). Let
+   `h(θ) = 20θ³ − 30θ² + 12θ − 1`, the shifted Legendre polynomial of degree 3. For every
+   sufficiently small `ε > 0`, the priors `1 + εh` and `1 − εh` are both probability densities,
+   positive on `[0,1]`, with the uniform mean `1/2` and variance `1/12`. Yet at bias `1/12` (the
+   uniform three-cell threshold) a size-3 equilibrium exists under `1 + εh` and none exists under
+   `1 − εh`. The slopes are `b̄_3'(0) = ±1/54`. On the critical cells `[0,0]`, `[0,1/3]`, `[1/3,1]`
+   the covariances for `+h` are `0`, `1/27`, `0`.
 
-### Economic meaning
+### Equilibrium notion
 
-An upward-biased sender is easier to accommodate when the prior also leans upward. Inside each
-cell, the receiver's posterior mean then sits above the cell's midpoint, in the direction the
-sender wants to push. In the uniform game each cell must be `4b` wider than the one before it
-for the boundary types to be indifferent. Under an upward tilt the required growth is smaller,
-so an `N`-cell partition still fits into `[0,1]` at somewhat larger biases. A downward tilt works
-against the sender's bias and has the opposite effect. To first order a tilt `e` moves the
-critical bias by roughly `2e/9` to `e/3` of its uniform value. For example, `e = 0.1` raises
-`b̄_3` from `1/12 ≈ 0.0833` by about `0.0022` (first order only).
+A **size-`N` equilibrium** is a pure-strategy perfect Bayesian equilibrium with any finite message
+set `Fin M` that induces exactly `N` distinct on-path actions:
 
-### Theorem and proof roadmap
+* **Receiver:** after every message `m`, the action `y m` minimises expected loss among **all** real
+  actions under the Bayes posterior `ProbabilityTheory.cond (genPrior h ε) (σ⁻¹' {m})`. After an
+  off-path message (prior probability zero) the posterior is the zero measure, so the off-path
+  action is unrestricted. This only enlarges the equilibrium set.
+* **Sender:** every type `θ ∈ [0,1]` weakly prefers its own message to **every** message, on or off
+  path. These are genuine global deviations, not just local indifference conditions.
+* **Messages:** several messages may share an action (pooling), and off-path messages are allowed.
+  The message sets `σ⁻¹{m}` must be null-measurable for the prior.
+* **Size:** the number of distinct actions after messages with positive prior probability, as in
+  Crawford–Sobel.
+* **No mixing:** mixed sender strategies are not modelled.
 
-The equilibrium notion is the genuine one. The receiver's action after message `m` minimises
-expected loss over **all** real actions under the Bayes posterior
-`ProbabilityTheory.cond (tiltPrior e) (σ⁻¹' {m})`, and **every** type in `[0,1]` weakly prefers
-its own message to **every** message. Sender strategies are ordered interval partitions with `N`
-cells of positive length, with either tie assignment at a cutoff. Because `b̄_N(e)` is a supremum
-over all such equilibria, the statements cover every equilibrium in the class, not one branch.
+**Density normalisation.** `genPrior h ε` is Lebesgue measure on `[0,1]` with density `1 + εh`, so
+its total mass is `1 + ε∫₀¹h`. Results 1 and 2 do not assume `∫₀¹ h = 0`. Bayes conditioning is
+invariant under rescaling the prior, so normalising does not change any equilibrium. When
+`∫₀¹ h = 0` and `|ε|` is small, `f_ε` is a positive probability density. Result 3 states this
+explicitly for both of its priors.
 
-1. **Receiver.** On an interval cell the Bayes posterior is the tilted density restricted to the
-   cell, so the unique best response is the cell centroid `y(p,q) = ∫θf/∫f`.
-2. **Sender.** Centroids are jointly increasing in the cell endpoints. Hence indifference of every
-   interior cutoff type is equivalent to global sender optimality.
-3. **Downward closedness and threshold.** The best-reply map on cutoff profiles is monotone, and
-   Knaster–Tarski gives a fixed point above any post-fixed profile. So existence at `b₁` gives
-   existence at every `b ∈ [0, b₁]`, and the bias set is an interval with supremum `b̄_N(e)`.
-4. **Existence (lower bounds on `b̄`).** Explicit post-fixed cutoff profiles give existence
-   beyond `b̄_N(0)` for every `e ∈ (0,1)`. The profiles are the collapsed uniform partition
-   `j(j − 1)/(N(N − 1))` with a quartic correction in `j`. For small `|e|` of either sign they give existence up to a bound that is
-   first-order sharp.
-5. **Nonexistence (upper bounds on `b̄`).** Each equilibrium satisfies the width recurrence
-   `w_{i+1} − w_i = 4b − 2(δ_i + δ_{i+1})`, where `δ_i` is the offset of the cell centroid from
-   its midpoint. Two-sided bounds on `δ_i` then give, for every equilibrium,
-   `2bN(N−1) + 8|e|N(N−1)(N²−N+1)b²/(9(1−e)) < 1` when `e ≤ 0`, and a matching first-order-sharp
-   bound for small `e > 0`.
-6. **Squeeze.** On each side of `e = 0` the difference quotient `(b̄_N(e) − b̄_N(0))/e` lies between
-   an existence bound and a nonexistence bound. All four bounds are continuous at `0` with
-   common value `(N² − N + 1)/(9N²(N − 1)²)`, which gives the derivative. Steps 4 and 5 with
-   strict margins give the global signs.
+**Why null-measurability.** Without it the reduction to interval equilibria fails. Under the
+uniform prior with `N = 2`, a Steinhaus-type non-measurable message set gives an equilibrium with
+two on-path actions at bias `27/100`, above the interval threshold `1/4`
+(`CrawfordSobel.GeneralTilt.genBiasSetPoolAny_ne`, library only). This explains the scope of the
+results. It is not one of the results.
+
+### Proof roadmap
+
+The full argument is in [`research/GENERAL_TILT_THRESHOLD.md`](research/GENERAL_TILT_THRESHOLD.md).
+
+1. **Receiver and sender on intervals.** On an interval cell the Bayes posterior has density
+   `f_ε` restricted to the cell, so the receiver's unique best response is the centroid. Centroids
+   are monotone in the endpoints, so indifference at every interior cutoff is equivalent to global
+   sender optimality (`gen_isEquilibrium_iff`).
+2. **All pure equilibria are interval equilibria** (`isIntervalStrategy_of_equilibrium`): once the
+   `N` actions are ordered, each type's best action is determined by midpoints between actions.
+3. **Message merging** (`genBiasSetPool_eq_genBiasSet`). With null-measurable message sets the
+   receiver's moment conditions add across messages that share an action, and off-path messages
+   can be dropped. So every size-`N` equilibrium merges into an `N`-cell interval equilibrium at
+   the same bias, and conversely.
+4. **Derivative by squeezing.** An exact identity for every equilibrium, a localisation near the
+   uniform critical profile, and Knaster–Tarski existence from a linearised post-fixed profile
+   bound `b̄_N(ε)` above and below to first order (`genCriticalBias_hasDerivAt`).
+5. **C¹ branch.** Mathlib's C¹ implicit function theorem, with the first cutoff as a parameter,
+   gives one C¹ branch of near-threshold equilibria along which the bias strictly decreases. Hence
+   the bias set is exactly `[0, B(ε))` with `B` C¹ (`genCriticalBias_C1`).
+6. **Example.** Explicit covariances for cubic `h` give the slopes `±1/54`. Combined with step 5 and
+   `b̄_3(0) = 1/12`, this gives existence at `b = 1/12` for small `ε > 0` under `+h` and nonexistence
+   under `−h`. Polynomial integrals give the moments.
 
 ## What Comparator checks
 
-[`Challenge.lean`](Challenge.lean) holds the complete statement surface: every definition the
-statements use (losses, cutoffs, interval strategies, tilted prior, Bayes posterior, equilibrium,
-bias set, critical bias), with docstrings, and six theorems in `CrawfordSobel.Main`, each with a
-deliberate `sorry`. [`Solution.lean`](Solution.lean) is generated from it by
+[`Challenge.lean`](Challenge.lean) holds the complete statement surface. It imports only Mathlib
+and contains every definition the statements use, with docstrings: the losses, `critCut`,
+`segMean`, `genCov`, `genDensity`, `genPrior`, `genPosterior`, `genCondExpLoss`,
+`IsGenEquilibrium`, `onPathActions`, `genBiasSetPool`, `genCriticalBiasPool` and `shiftedLegendre3`.
+It also contains three theorems in `CrawfordSobel.GeneralTilt.Main`, each with a deliberate `sorry`.
+[`Solution.lean`](Solution.lean) is generated from it by
 [`scripts/generate-solution.py`](scripts/generate-solution.py), replacing each `sorry` with one
-call into the library.
+call into the library [`GeneralTilt/Main.lean`](GeneralTilt/Main.lean). Solution imports only
+`GeneralTilt.Main` and its dependencies.
 
-| `CrawfordSobel.Main.…` | Statement |
+| `CrawfordSobel.GeneralTilt.Main.…` | Statement |
 |---|---|
-| `tiltBiasSet_threshold` | For `N ≥ 2`, `\|e\| < 1`: every `0 ≤ b < b̄_N(e)` supports an equilibrium, and every supported `b` is `≤ b̄_N(e)`. |
-| `tiltCriticalBias_zero` | `b̄_N(0) = 1/(2N(N − 1))`. |
-| `tiltCriticalBias_pos_gt` | `0 < e < 1` ⇒ `1/(2N(N − 1)) < b̄_N(e)`. |
-| `tiltCriticalBias_neg_lt` | `−1 < e < 0` ⇒ `b̄_N(e) < 1/(2N(N − 1))`. |
-| `tiltCriticalBias_hasDerivAt` | `HasDerivAt (tiltCriticalBias N) ((N² − N + 1)/(9N²(N − 1)²)) 0`. |
-| `tilt_three_cells_at_uniform_critical` | `N = 3`, `b = 1/12`: an equilibrium exists at `e = 1/2`, none exists at `e = 0` or `e = −1/2`. |
+| `genCriticalBiasPool_hasDerivAt` | `ContinuousOn h (Icc 0 1)`, `2 ≤ N` ⇒ `genCriticalBiasPool N h 0 = 1/(2N(N − 1))` and `HasDerivAt (genCriticalBiasPool N h) (Σ_{j ∈ [1, N−1]} (N − j)(genCov h x_{j−1} x_j + genCov h x_j x_{j+1}) / (N(N − 1))) 0`. |
+| `genBiasSetPool_eventually_Ico` | `ContDiffOn ℝ 1 h (Icc 0 1)`, `2 ≤ N` ⇒ `∀ᶠ ε in 𝓝 0, genBiasSetPool N h ε = Ico 0 (genCriticalBiasPool N h ε) ∧ 0 < genCriticalBiasPool N h ε ∧ ContDiffAt ℝ 1 (genCriticalBiasPool N h) ε`. |
+| `shiftedLegendre3_fixed_bias_separation` | `∃ ε₀ > 0, ∀ ε ∈ (0, ε₀)`: for `g = ±shiftedLegendre3`, `genPrior g ε` is a probability measure with density `> 0` on `[0,1]`, mean `1/2` and variance `1/12`; and `1/12 ∈ genBiasSetPool 3 shiftedLegendre3 ε`, `1/12 ∉ genBiasSetPool 3 (−shiftedLegendre3) ε`. |
 
-`comparator.json` lists exactly these six theorems, no compared definitions, and permitted axioms
-`propext`, `Quot.sound` and `Classical.choice`.
+`comparator.json` lists exactly these three theorems, no compared definitions, and permitted
+axioms `propext`, `Quot.sound` and `Classical.choice`.
 
 ## Relation to the literature (not a priority claim)
 
-The model is that of Crawford and Sobel (1982), Section 4; at `e = 0` the normalisation recovers
+The model is that of Crawford and Sobel (1982), Section 4. At `ε = 0` the value `b̄_N(0)` recovers
 their bound `2bN(N − 1) < 1`. Known results that this note does **not** claim:
 
 * **Cutoff comparison given existence.** Szalay (2012), *Strategic information transmission and
   stochastic orders*, SFB/TR 15 DP 386, Theorem 2. For two log-concave densities with a strictly
   increasing likelihood ratio and a positive bias, the cutoffs and actions are higher under the
-  higher density, *provided each game has an equilibrium inducing `N` actions*. The tilt family
-  is MLR-ordered in `e` and log-concave, so that theorem compares cutoffs **conditional on
-  existence**. It does not say where existence stops.
+  higher density, *provided each game has an equilibrium inducing `N` actions*. That theorem
+  compares cutoffs **conditional on existence**. It does not say where existence stops, and its
+  hypotheses exclude non-monotone perturbations such as `±(20θ³ − 30θ² + 12θ − 1)`.
 * **Log-concave priors and the number of bins.** Kazıklı, Sarıtaş, Gezici, Linder and Yüksel
   (arXiv:2012.08265) give uniqueness and bounds on the number of bins for log-concave priors.
   Szalay (2012), Theorem 1 gives uniqueness. The two-cell threshold `b < E[θ]/2`
-  (`1/4 + e/12` here) is folklore.
+  (`1/4 + e/12` for the linear tilt, library only) is folklore.
 * **Downward closedness in `b`** follows from Crawford–Sobel's condition (M), which holds for this
   prior. The Knaster–Tarski proof here is a different route, not a generalisation.
 
-In the sources we checked we did not find the exact derivative of the critical bias in the prior
-skew or the global sign statement for `N ≥ 3`. The sign might well follow from Szalay-type
-monotone comparative statics together with a careful existence argument. This repository does not
-claim priority for either result.
+* **Existence transfer under MLR shifts.** Chen and Gordon, *Information transmission in nested
+  sender–receiver games* (HAL hal-00973071, 2014; reported as *Economic Theory* 58(3), 2015),
+  Theorem 1(i), stated without condition (M). If the receiver's prior MLR-dominates, existence of
+  an `N`-cell equilibrium transfers, so the maximal size can only rise. For nondecreasing `h`
+  this gives the **weak** sign `b̄_N(ε) ≥ b̄_N(0)` for `ε > 0`, consistent with result 1, where
+  nondecreasing `h` makes every `d_j ≥ 0`. It says nothing about magnitudes or non-monotone `h`.
 
-## Separate, not machine-checked: general tilts
-
-[`research/TILT_COMPARATIVE_STATICS.md`](research/TILT_COMPARATIVE_STATICS.md) records a
-**conjectured** first-order formula for general smooth tilts `1 + e·g`, with numerical evidence from
-[`research/tilt_critical_bias_check.py`](research/tilt_critical_bias_check.py). It is not proved,
-not checked in Lean, and not a contribution of this package.
+In the sources we checked we did not find a first-order formula for the `N`-cell existence
+threshold under a prior perturbation, the exact smooth existence interval for this equilibrium
+notion, or an example of priors with equal mean and variance and opposite threshold slopes. This
+reports a limited search. This repository does not claim priority for any of these results.
 
 ## Library (machine-checked, outside the Comparator surface)
 
-The development in [`CrawfordSobel/`](CrawfordSobel) also proves, among other results:
+`lake build` compiles all of the following, but Comparator does not check it.
 
+* **General perturbations, more statements** (`GeneralTilt/`):
+  * the interval-equilibrium versions `genCriticalBias_hasDerivAt`,
+    `genCriticalBias_hasDerivAt_of_continuousOn` and `genCriticalBias_hasDerivAt_C1`;
+  * the full C¹ branch theorem `genCriticalBias_C1`, including the slope `−1/(2(N−1))` of the
+    bias along the branch;
+  * the all-pure-equilibria reduction `genBiasSetAll_eq_genBiasSet` and message merging
+    `genBiasSetPool_eq_genBiasSet`;
+  * the linear tilt recovered from the general formula, `tiltCriticalBias_hasDerivAt'`;
+  * the equal-mean quadratic example `legendre2_threshold_derivative` (`N = 3`,
+    `h = ±(6θ² − 6θ + 1)`, slopes `∓1/162`);
+  * the measurability counterexample `genBiasSetPoolAny_ne` and `exists_not_nullMeasurableSet`.
+* **Linear tilt, earlier release** (`CrawfordSobel/Tilt*.lean`). For `h = 2θ − 1` (`|e| < 1`), the
+  earlier release of this repository compared these six theorems: the threshold structure
+  `tiltBiasSet_threshold`, `tiltCriticalBias_zero`, the strict global signs
+  `tiltCriticalBias_pos_gt` and `tiltCriticalBias_neg_lt`, the derivative
+  `tiltCriticalBias_hasDerivAt`, and the `N = 3` separation `tilt_three_cells_at_uniform_critical`.
+  They are unchanged and remain machine-checked here under the `CrawfordSobel.` prefix. See
+  [`research/TILT_COMPARATIVE_STATICS.md`](research/TILT_COMPARATIVE_STATICS.md).
 * **Uniform benchmark (Crawford–Sobel Section 4):** the posterior is uniform on each cell; the
   closed-form cutoffs `t_j = j/N + 2bj(j − N)` are necessary and sufficient; existence iff
   `2bN(N − 1) < 1`; uniqueness of cutoffs and actions; the welfare formula (25); and the paper's
   `b = 1/20` example (`Cutoffs`, `Posterior`, `Equilibrium`, `Welfare`, `Examples`).
-* **Tilted prior:** `tiltPrior 0 = prior`, the centroid best response `tilt_receiver_bestResponse_iff`,
-  the characterisation `tilt_isEquilibrium_iff`, downward closedness `tilt_exists_of_le`, the exact
-  two-cell threshold `tilt_two_cells_iff`, the explicit bounds `tilt_pos_exists_sharp`,
-  `tilt_neg_exists_sharp`, `tilt_neg_necessary`, `tilt_pos_necessary_sharp`, and the slope
-  squeeze `slope_bounds_pos`, `slope_bounds_neg` (`Tilt*.lean`).
 
-These are compiled by `lake build`, but Comparator does not check them.
+Numerical cross-checks are in
+[`research/general_tilt_threshold_check.py`](research/general_tilt_threshold_check.py) (needs
+`sympy` and `mpmath`; not machine-checked).
 
 ## Repository layout
 
-* `Challenge.lean`: definitions and the six compared statements. It imports only Mathlib.
+* `Challenge.lean`: definitions and the three compared statements. It imports only Mathlib.
 * `Solution.lean`: the same statements with proofs, generated from `Challenge.lean`.
-* `CrawfordSobel/`: the development. The first block of `Defs.lean` is the Challenge definitions,
-  verbatim and in the same order; the definitions used only by the library follow it.
-* `research/`: the labelled research note and numerical script (not machine-checked).
+* `GeneralTilt/`, `GeneralTilt.lean`: the general-perturbation development.
+  `GeneralTilt/Main.lean` proves the three compared statements. The Challenge definitions are
+  verbatim copies of library definitions in `GeneralTilt/Sums.lean`, `Centroid.lean`, `Bayes.lean`,
+  `Pooling.lean` and `Main.lean`.
+* `CrawfordSobel/`, `CrawfordSobel.lean`: the uniform benchmark and the linear-tilt development.
+  `CrawfordSobel/Defs.lean` holds the two loss functions shared with `Challenge.lean`.
+* `research/`: the labelled research notes and numerical scripts (scripts are not machine-checked).
 * `formalization.yaml`: metadata (v0.4), including sources, scope, divergences and alignment.
 * `LICENSE`: Apache-2.0. Cited papers keep their own copyright.
 * `scripts/`, `test/`, `Gemfile*`, `docbuild/`: checks and the documentation build, adapted from
   the [PalomarTemplate](https://github.com/PalomarRegistry/PalomarTemplate) at commit
   `2891de4c48955af824969a263d31b25e7a9a1406`.
-* `.github/workflows/ci.yml`: build, documentation, metadata/licence and `lake comparator` jobs.
+* `.github/workflows/ci.yml`: build, documentation (both libraries), metadata/licence and
+  `lake comparator` jobs.
 * `.github/workflows/palomar-preflight.yml`: Palomar's reusable workflow
   `PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml` in `mode: full` on the exact
   pull-request head, pinned to `e54accd4d2753bddebc7a485cad6f6ca73ec6df5`. It is a mechanical
@@ -177,10 +210,10 @@ lake exe cache get
 lake build
 ruby scripts/validate-formalization.rb
 ./scripts/verify-comparator.sh        # needs bwrap; uses the toolchain's NanoDa and con-ron
-(cd docbuild && lake build CrawfordSobel:docs)
+(cd docbuild && lake build CrawfordSobel:docs GeneralTilt:docs)
 ```
 
-`lake build` reports exactly six `declaration uses 'sorry'` warnings, all in `Challenge.lean`.
+`lake build` reports exactly three `declaration uses 'sorry'` warnings, all in `Challenge.lean`.
 These are the intended statement holes. The development and `Solution.lean` contain no `sorry`,
 `admit`, custom axioms, `unsafe` or `implemented_by`. `#print axioms` on each compared theorem in
 `Solution` shows only `propext`, `Classical.choice` and `Quot.sound`.
