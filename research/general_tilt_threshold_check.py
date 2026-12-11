@@ -62,6 +62,15 @@ def part_a():
         val, d = candidate_exact(sign * h2, 3)
         print(f'  N=3, h={sign:+d}*(6t^2-6t+1): d = {[d[j] for j in (1, 2, 3)]}, B\'(0) = {val}')
         assert val == sp.Rational(-sign, 162)
+    # N = 3, h = +-(20t^3 - 30t^2 + 12t - 1): same mean AND variance as uniform, slopes +-1/54
+    h3 = 20 * t ** 3 - 30 * t ** 2 + 12 * t - 1
+    for k in range(3):
+        assert sp.integrate(t ** k * h3, (t, 0, 1)) == 0  # mass, mean, variance unchanged
+    for sign in (1, -1):
+        val, d = candidate_exact(sign * h3, 3)
+        print(f'  N=3, h={sign:+d}*(20t^3-30t^2+12t-1): d = {[d[j] for j in (1, 2, 3)]}, B\'(0) = {val}')
+        assert val == sp.Rational(sign, 54)
+        assert [d[j] for j in (1, 2, 3)] == [0, sp.Rational(sign, 27), 0]
 
 
 def make_centroid(h, eps):
@@ -121,6 +130,10 @@ def part_b():
         '2t-1': (2 * t - 1, lambda s: 2 * s - 1),
         '6t^2-6t+1': (6 * t ** 2 - 6 * t + 1, lambda s: 6 * s ** 2 - 6 * s + 1),
         '-(6t^2-6t+1)': (-(6 * t ** 2 - 6 * t + 1), lambda s: -(6 * s ** 2 - 6 * s + 1)),
+        'P3': (20 * t ** 3 - 30 * t ** 2 + 12 * t - 1,
+               lambda s: 20 * s ** 3 - 30 * s ** 2 + 12 * s - 1),
+        '-P3': (-(20 * t ** 3 - 30 * t ** 2 + 12 * t - 1),
+                lambda s: -(20 * s ** 3 - 30 * s ** 2 + 12 * s - 1)),
         'cos 2pi t': (sp.cos(2 * sp.pi * t), lambda s: mp.cos(2 * mp.pi * s)),
         't^3-1/4': (t ** 3 - sp.Rational(1, 4), lambda s: s ** 3 - mp.mpf(1) / 4),
     }
@@ -138,7 +151,7 @@ def part_b():
             assert err < mp.mpf('1e-8')
     # branch decreasing in x_1, and shooting supremum equals the x_1 = 0 branch value
     for N in (2, 3, 4):
-        for name in ('6t^2-6t+1', '-(6t^2-6t+1)', 'cos 2pi t'):
+        for name in ('6t^2-6t+1', '-(6t^2-6t+1)', 'cos 2pi t', 'P3', '-P3'):
             hm = tests[name][1]
             for eps in (mp.mpf('1e-3'), mp.mpf('-1e-3')):
                 g = uniform_guess(N)

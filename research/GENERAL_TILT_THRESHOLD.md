@@ -1,13 +1,18 @@
 # The local existence threshold of N-cell cheap talk under a general prior perturbation
 
 > **Status.** Theorems 1 and 2 below are machine-checked in Lean 4 / Mathlib, in the `GeneralTilt`
-> library of this repository. Theorem 1 is checked under a *weaker* hypothesis (continuous `h`)
-> than requested (`h ∈ C¹[0,1]`), and Theorem 2 for `h ∈ C¹[0,1]`. Both are also checked for the
-> critical bias over **all** pure-strategy size-`N` equilibria, not only interval ones. This
-> covers any finite message set with pooling and off-path messages (Propositions D and E, §4b;
-> null-measurable message sets, a hypothesis that Proposition F shows cannot be dropped). The check uses `lake build`, and `#print axioms` reports only `propext`,
-> `Classical.choice` and `Quot.sound`. None of this is part of the Comparator surface
-> (`Challenge.lean`/`Solution.lean` are unchanged).
+> library of this repository. Theorem 1 is checked for continuous `h`, and Theorem 2 for
+> `h ∈ C¹[0,1]`. Both are also checked for the critical bias over **all** pure-strategy size-`N`
+> equilibria, not only interval ones. This covers any finite message set with pooling and off-path
+> messages (Propositions D and E, §4b), for null-measurable message sets; Proposition F shows that
+> this hypothesis cannot be dropped. The check uses `lake build`, and `#print axioms` reports only
+> `propext`, `Classical.choice` and `Quot.sound`.
+>
+> **Comparator surface.** Three statements, all about this pooled finite-message equilibrium
+> notion, are compared by Comparator (`Challenge.lean`, namespace `CrawfordSobel.GeneralTilt.Main`):
+> Theorem 1 (`genCriticalBiasPool_hasDerivAt`), the exact existence interval part of Theorem 2
+> (`genBiasSetPool_eventually_Ico`), and the fixed-bias separation of §5
+> (`shiftedLegendre3_fixed_bias_separation`).
 >
 > Statements about the literature report what a search found and did not find. They are not a
 > priority claim.
@@ -358,6 +363,27 @@ The checks are:
 A symmetric, mean-preserving perturbation therefore moves the three-cell threshold in either
 direction. The sign is set by the within-cell covariances on the critical cells.
 
+**N = 3 and `h = ±(20θ³ − 30θ² + 12θ − 1)` (shifted Legendre `P₃`): same mean and variance.**
+
+* `∫₀¹ θᵏ h = 0` for `k = 0, 1, 2`, so for every `ε` the priors `1 ± εh` have total mass `1`, mean
+  `1/2` and variance `1/12`, exactly as the uniform prior.
+* For cubic `h = αθ³ + βθ² + γθ + δ`,
+  `d(p,q) = (q−p)²(γ + β(p+q) + α(3(p+q)²/4 + 3(q−p)²/20))/12`, which gives
+  `(d_1, d_2, d_3) = (0, 1/27, 0)` for `+h`.
+* `b̄_3'(0) = (3d_2 + d_3)/6 = +1/54` for `+h`, and `−1/54` for `−h`.
+* **Fixed-bias separation.** Combining this with the exact existence interval of Theorem 2
+  (the bias set is `[0, b̄_3(ε))` near `ε = 0`): for every sufficiently small `ε > 0`, at the bias
+  `b = 1/12` a size-3 equilibrium exists under `1 + εh` and none exists under `1 − εh`, although
+  the two priors share the uniform mean and variance and are positive probability densities.
+
+Lean: `shiftedLegendre3_fixed_bias_separation` (on the Comparator surface),
+`shiftedLegendre3_threshold_derivative`, `shiftedLegendre3_moments`, `genCov_cubic`,
+`candSlope_three_cubic` (`GeneralTilt/Main.lean`). The script
+`research/general_tilt_threshold_check.py` also checks the slopes `±1/54` numerically.
+
+So matching the first two moments of the uniform prior does not pin down even the sign of the
+threshold shift.
+
 ## 6. Relation to the literature (search report, not a priority claim)
 
 Checked against the primary texts:
@@ -399,7 +425,8 @@ Krishna–Morgan lines.
 
 In the sources checked we found no first-order formula for the N-cell existence threshold under a
 prior perturbation (in particular not (★)), and no example of mean-preserving perturbations with
-opposite threshold slopes. This reports a limited search; it is not a priority claim.
+opposite threshold slopes, nor one with equal means and variances. This reports a limited search;
+it is not a priority claim.
 
 ## 7. What is formalised, and what is not
 
@@ -417,19 +444,21 @@ Lean, in the `GeneralTilt` library, with no `sorry`:
 | `CrawfordSobel.GeneralTilt.genCriticalBiasAll_hasDerivAt`, `genCriticalBiasAll_contDiffAt`, `genBiasSetAll_eventually_eq` | Theorems 1 and 2 for the critical bias over all pure-strategy size-`N` equilibria. |
 | `CrawfordSobel.GeneralTilt.genBiasSetPool_eq_genBiasSet`, `genBiasSetPool_subset`, `receiver_moment` | Proposition E (message merging: any finite message set, pooling, off-path messages). |
 | `CrawfordSobel.GeneralTilt.genBiasSetPoolAny_ne`, `mem_genBiasSetPoolAny`, `exists_not_nullMeasurableSet`, `volume_eq_zero_of_flip`, `exists_flip_set` | Proposition F (null-measurability cannot be dropped from Proposition E). |
-| `CrawfordSobel.GeneralTilt.genCriticalBiasPool_hasDerivAt`, `genCriticalBiasPool_contDiffAt`, `genBiasSetPool_eventually_eq` | Theorems 1 and 2 for the critical bias over size-`N` equilibria (`N` distinct on-path actions) with any finite message set. |
+| `CrawfordSobel.GeneralTilt.genCriticalBiasPool_hasDerivAt`, `genCriticalBiasPool_contDiffAt`, `genBiasSetPool_eventually_eq` | Theorems 1 and 2 for the critical bias over size-`N` equilibria (`N` distinct on-path actions) with any finite message set. **Compared** (the first). |
 | `CrawfordSobel.GeneralTilt.genBiasSet_eq_sysBiasSet`, `gen_isEquilibrium_iff`, `gen_receiver_bestResponse_iff` | Lemma A for the genuine Bayesian model (posterior via `ProbabilityTheory.cond`, all-action receiver, all-deviation sender). |
 | `CrawfordSobel.GeneralTilt.sysCriticalBias_hasDerivAt` | §3 for an abstract centroid family (hypotheses P1–P3). |
 | `CrawfordSobel.GeneralTilt.sys_exists_of_postfixed`, `sysBiasSet_downward` | Lemma C. |
 | `CrawfordSobel.GeneralTilt.exact_identity`, `localize`, `upper_bound`, `lower_bound`, `linV_N` | Lemma B and Steps 1–3. |
 | `CrawfordSobel.GeneralTilt.genCentroid_isCentroidFamily`, `genCentroid_mono`, `genCov_eq_integral` | P1–P3 for `1 + εh`. |
 | `CrawfordSobel.GeneralTilt.tiltCriticalBias_hasDerivAt'`, `candSlope_linCov` | Linear tilt recovered from (★). |
-| `CrawfordSobel.GeneralTilt.legendre2_threshold_derivative`, `legendre2_prior_mean`, `candSlope_three_quad` | N = 3 example. |
+| `CrawfordSobel.GeneralTilt.legendre2_threshold_derivative`, `legendre2_prior_mean`, `candSlope_three_quad` | N = 3 example, equal means. |
+| `CrawfordSobel.GeneralTilt.genBiasSetPool_eventually_Ico` | Exact existence interval for pooled finite-message equilibria: near `ε = 0` the bias set is `[0, b̄(ε))` with `b̄ > 0` and C¹. **Compared.** |
+| `CrawfordSobel.GeneralTilt.shiftedLegendre3_fixed_bias_separation`, `shiftedLegendre3_threshold_derivative`, `shiftedLegendre3_moments`, `genCov_cubic` | N = 3 example, equal means and variances; fixed-bias existence versus nonexistence at `b = 1/12`. **Compared** (the first). |
 
 **Not formalised (scope limits, not gaps in the stated theorems):**
 
 * Proposition E assumes that the message sets `σ⁻¹{m}` are null-measurable for the prior.
   Proposition F shows this hypothesis is necessary. Proposition D needs no measurability.
 * Mixed strategies and non-quadratic utilities are out of scope.
-* The results are not on the Comparator surface, which by instruction was left unchanged:
-  `Challenge.lean`, `Solution.lean`, `comparator.json` and the Palomar metadata are as on `main`.
+* Comparator compares only the three statements marked **Compared** above. Everything else in
+  the table is machine-checked by `lake build` but not compared.

@@ -11,3 +11,4 @@ public import GeneralTilt.SmoothBayes
 public import GeneralTilt.AllEquilibria
 public import GeneralTilt.Pooling
 public import GeneralTilt.NonMeasurable
+public import GeneralTilt.Main

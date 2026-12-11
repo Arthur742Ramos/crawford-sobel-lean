@@ -26,8 +26,11 @@ exists. It is therefore a statement about *all* equilibria of this class, not ab
 
 ## 2. What is proved in Lean
 
-The six statements checked by Comparator are in `Challenge.lean` (namespace
-`CrawfordSobel.Main`) and proved in `Solution.lean`:
+These six statements formed the Comparator surface (`Challenge.lean`, namespace
+`CrawfordSobel.Main`) of the earlier linear-tilt release of this repository. In the current version
+the Comparator surface is the general-perturbation package (see the README and
+`GENERAL_TILT_THRESHOLD.md`); the six theorems below remain machine-checked in the library under
+the names `CrawfordSobel.tiltBiasSet_threshold`, `CrawfordSobel.tiltCriticalBias_zero`, and so on:
 
 | Declaration | Content |
 |---|---|
@@ -207,7 +210,7 @@ above.
 ## 5. Reproducing
 
 ```text
-lake build                               # 6 intended `sorry` warnings, all in Challenge.lean
+lake build                               # only the intended `sorry` warnings, all in Challenge.lean
 ./scripts/verify-comparator.sh           # needs bwrap
 python3 research/tilt_critical_bias_check.py   # ~4 minutes, needs mpmath
 ```

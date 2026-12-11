@@ -2,12 +2,9 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "CrawfordSobel.Main.tiltBiasSet_threshold",
-    "CrawfordSobel.Main.tiltCriticalBias_zero",
-    "CrawfordSobel.Main.tiltCriticalBias_pos_gt",
-    "CrawfordSobel.Main.tiltCriticalBias_neg_lt",
-    "CrawfordSobel.Main.tiltCriticalBias_hasDerivAt",
-    "CrawfordSobel.Main.tilt_three_cells_at_uniform_critical"
+    "CrawfordSobel.GeneralTilt.Main.genCriticalBiasPool_hasDerivAt",
+    "CrawfordSobel.GeneralTilt.Main.genBiasSetPool_eventually_Ico",
+    "CrawfordSobel.GeneralTilt.Main.shiftedLegendre3_fixed_bias_separation"
   ],
   "definition_names": [],
   "permitted_axioms": [

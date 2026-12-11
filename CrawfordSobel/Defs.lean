@@ -10,8 +10,10 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 /-!
 # Definitions for the Crawford–Sobel model (uniform and linearly tilted priors)
 
-The first block of definitions is repeated verbatim, in the same order, in `Challenge.lean`;
-Comparator checks that the two copies agree.  See `Challenge.lean` for the full documentation.
+The two loss functions `senderLoss` and `receiverLoss` are repeated verbatim in `Challenge.lean`;
+Comparator checks that the two copies agree. The remaining definitions (cutoffs, interval
+strategies and the linearly tilted prior) belong to the supporting library and are not on the
+current Comparator surface.
 -/
 
 @[expose] public section
