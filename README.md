@@ -166,6 +166,10 @@ Here `d_j` is the uniform within-cell covariance of `θ` and `h` on the `j`-th c
   and has null-measurable message sets, it merges into an `N`-cell interval equilibrium at the same
   bias (`CrawfordSobel.GeneralTilt.genBiasSetPool_eq_genBiasSet`). So both results hold in that
   generality too (`genCriticalBiasPool_hasDerivAt`, `genCriticalBiasPool_contDiffAt`).
+* **Null-measurability is needed.** Without it the reduction fails. Under the uniform prior with
+  `N = 2`, a Steinhaus-type non-measurable set gives an equilibrium with two on-path actions at
+  bias `27/100`, above the interval threshold `1/4`
+  (`CrawfordSobel.GeneralTilt.genBiasSetPoolAny_ne`, `exists_not_nullMeasurableSet`).
 
 Numerical cross-checks are in
 [`research/general_tilt_threshold_check.py`](research/general_tilt_threshold_check.py).

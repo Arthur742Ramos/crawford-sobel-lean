@@ -25,8 +25,9 @@ pooled messages.
 
 **Why null-measurability is assumed.** Merging uses additivity of the prior over the pooled
 message sets. For non-measurable sets, the Bayes posterior `ProbabilityTheory.cond` is defined
-through measurable hulls and need not be additive, so this argument does not apply. Interval
-strategies satisfy the assumption automatically (`genBiasSet_subset_pool`).
+through measurable hulls and need not be additive, so this argument does not apply. Indeed the
+conclusion fails without the assumption (`GeneralTilt.NonMeasurable`, `genBiasSetPoolAny_ne`).
+Interval strategies satisfy the assumption automatically (`genBiasSet_subset_pool`).
 -/
 
 @[expose] public section

@@ -10,3 +10,4 @@ public import GeneralTilt.Smooth
 public import GeneralTilt.SmoothBayes
 public import GeneralTilt.AllEquilibria
 public import GeneralTilt.Pooling
+public import GeneralTilt.NonMeasurable

@@ -5,7 +5,7 @@
 > than requested (`h ∈ C¹[0,1]`), and Theorem 2 for `h ∈ C¹[0,1]`. Both are also checked for the
 > critical bias over **all** pure-strategy size-`N` equilibria, not only interval ones. This
 > covers any finite message set with pooling and off-path messages (Propositions D and E, §4b;
-> null-measurable message sets). The check uses `lake build`, and `#print axioms` reports only `propext`,
+> null-measurable message sets, a hypothesis that Proposition F shows cannot be dropped). The check uses `lake build`, and `#print axioms` reports only `propext`,
 > `Classical.choice` and `Quot.sound`. None of this is part of the Comparator surface
 > (`Challenge.lean`/`Solution.lean` are unchanged).
 >
@@ -303,6 +303,30 @@ i.e. `e_k` is the centroid, and the merged strategy is an equilibrium. ∎
 The null-measurability hypothesis is used only for this additivity. For non-measurable message
 sets, `ProbabilityTheory.cond` is defined through measurable hulls and need not be additive.
 
+**Proposition F (the hypothesis cannot be dropped).** Take the uniform prior (`ε = 0`) and `N = 2`.
+The interval bias set is `[0, 1/4)`. Without null-measurability, however, bias `b = 27/100` admits
+a pure-strategy equilibrium with three messages and exactly two distinct on-path actions.
+
+*Proof.* Let `φ : ℝ → ℚ` be `ℚ`-linear with `φ(1) = 0` and `φ(√2) ≠ 0`. Such a `φ` exists because
+`√2 ∉ ℚ·1`, using a dual functional on the `ℚ`-vector space `ℝ`. Fix `a` with `φ(a) = 1` and put
+`V = {x : ⌊φ(x)⌋ even}`. For a rational `q`, `w = a − q` satisfies `φ(w) = 1`, so `x + w ∈ V ⟺ x ∉ V`
+for all `x`, and `|w|` can be made arbitrarily small. If a measurable `F` with `λ(F) > 0` lay
+inside `V`, or inside `Vᶜ`, then by Steinhaus `F − F` would contain such a `w = x − y` with
+`x, y ∈ F`. But `x = y + w` lies on the other side of `V` from `y`, a contradiction. So every
+measurable set that misses `V`, or misses `Vᶜ`, is null. Hence, for `S ⊆ T` with `T` measurable
+and `T ∖ S` inside `V` (or `Vᶜ`), `λ|_S = λ|_T` as measures, and so the posteriors agree.
+
+The sender strategy sends message 0 on `[0, 1/25]`. It sends message 1 on
+`(1/25, 1/5] ∪ ((13/25, 1] ∩ V)` and message 2 on the rest of `(1/25, 1]`. The three posteriors are
+uniform on `[0, 1/25]`, on `(1/25, 1/5] ∪ (13/25, 1]` and on `(1/5, 1]`. Their means are
+`1/50`, `(24/625 + 456/625)/2 ÷ 16/25 = 3/5` and `3/5`. With actions `(1/50, 3/5, 3/5)`, type `θ`
+prefers `1/50` iff `θ + 27/100 ≤ (1/50 + 3/5)/2 = 31/100`, i.e. iff `θ ≤ 1/25`. So the profile
+is an equilibrium with on-path actions `{1/50, 3/5}`. But `27/100 ≥ 1/4`. ∎
+
+Messages 1 and 2 split `(1/25, 1]` into two pieces whose measurable hulls overlap on `(13/25, 1]`.
+Merging them would give the posterior on `(1/25, 1]`, with mean `13/25 ≠ 3/5`. By Proposition E,
+some message set of this strategy is not null-measurable.
+
 ## 5. Checks
 
 **Linear tilt.** `h = 2θ − 1` gives `d_j = w_j²/6 = 8b₀²(j−1)²/3` and
@@ -392,6 +416,7 @@ Lean, in the `GeneralTilt` library, with no `sorry`:
 | `CrawfordSobel.GeneralTilt.isIntervalStrategy_of_equilibrium`, `genBiasSetAll_eq_genBiasSet` | Proposition D. |
 | `CrawfordSobel.GeneralTilt.genCriticalBiasAll_hasDerivAt`, `genCriticalBiasAll_contDiffAt`, `genBiasSetAll_eventually_eq` | Theorems 1 and 2 for the critical bias over all pure-strategy size-`N` equilibria. |
 | `CrawfordSobel.GeneralTilt.genBiasSetPool_eq_genBiasSet`, `genBiasSetPool_subset`, `receiver_moment` | Proposition E (message merging: any finite message set, pooling, off-path messages). |
+| `CrawfordSobel.GeneralTilt.genBiasSetPoolAny_ne`, `mem_genBiasSetPoolAny`, `exists_not_nullMeasurableSet`, `volume_eq_zero_of_flip`, `exists_flip_set` | Proposition F (null-measurability cannot be dropped from Proposition E). |
 | `CrawfordSobel.GeneralTilt.genCriticalBiasPool_hasDerivAt`, `genCriticalBiasPool_contDiffAt`, `genBiasSetPool_eventually_eq` | Theorems 1 and 2 for the critical bias over size-`N` equilibria (`N` distinct on-path actions) with any finite message set. |
 | `CrawfordSobel.GeneralTilt.genBiasSet_eq_sysBiasSet`, `gen_isEquilibrium_iff`, `gen_receiver_bestResponse_iff` | Lemma A for the genuine Bayesian model (posterior via `ProbabilityTheory.cond`, all-action receiver, all-deviation sender). |
 | `CrawfordSobel.GeneralTilt.sysCriticalBias_hasDerivAt` | §3 for an abstract centroid family (hypotheses P1–P3). |
@@ -404,7 +429,7 @@ Lean, in the `GeneralTilt` library, with no `sorry`:
 **Not formalised (scope limits, not gaps in the stated theorems):**
 
 * Proposition E assumes that the message sets `σ⁻¹{m}` are null-measurable for the prior.
-  Proposition D needs no measurability.
+  Proposition F shows this hypothesis is necessary. Proposition D needs no measurability.
 * Mixed strategies and non-quadratic utilities are out of scope.
 * The results are not on the Comparator surface, which by instruction was left unchanged:
   `Challenge.lean`, `Solution.lean`, `comparator.json` and the Palomar metadata are as on `main`.
